@@ -1,246 +1,416 @@
-# EcoShop — Plan de entregables en 5 semanas
+# EcoShop E-commerce Platform
 
-> **Esto es solo documentación.** No crea la aplicación, no instala dependencias y no modifica código. Es el plano que se usará cuando el equipo decida empezar a construir.
+**Plan Maestro de Ingeniería y Ejecución**
 
-EcoShop es una tienda online de productos sostenibles que no solo vende: **explica y mide el impacto ambiental de cada compra**. El objetivo de la simulación es entregar una experiencia completa —descubrir, entender el impacto, comprar y ver el resultado— en cinco semanas.
+Marketplace de comercio electrónico sostenible que conecta marcas responsables con consumidores, midiendo, calculando y visualizando el impacto ambiental real de cada producto y compra.
 
----
-
-## Cómo usar este paquete
-
-1. Lee primero [`00-brief-y-alcance.md`](00-brief-y-alcance.md). Ahí están el problema, el MVP, el stack y las decisiones que evitan discutir lo mismo cada semana.
-2. Trabaja **un entregable por semana**. Cada archivo `01`–`05` es una especificación cerrada: objetivo, alcance, tareas, contratos, criterios de aceptación, demo y recorte de emergencia.
-3. Usa [`06-modelo-de-datos.md`](06-modelo-de-datos.md) y [`07-contratos-tecnicos-y-seguridad.md`](07-contratos-tecnicos-y-seguridad.md) como referencia transversal. No los implementes completos el primer día: son el contrato hacia el que crece el producto.
-4. Usa [`08-diseno-qa-y-entrega.md`](08-diseno-qa-y-entrega.md) para diseño, contenido, pruebas, demo y presentación final.
-5. Si una idea nueva no ayuda al flujo **“descubrir producto → entender impacto → comprar → ver impacto”**, va al backlog. No interrumpe la semana en curso.
-
-**Regla de oro:** cada viernes debe existir una URL desplegada con el entregable de esa semana funcionando, aunque falten detalles. Un entregable a medias pero demostrable vale más que tres features perfectas sin integrar.
+- **Período de desarrollo:** 14 de diciembre de 2026 – 8 de enero de 2027.
+- **Duración:** 20 días hábiles.
+- **Infraestructura:** Free Tier / Sandbox.
+- **Metodología:** Desarrollo modular con equipos Full Stack, Front End, Back End y QA Manual.
 
 ---
 
-## Resumen del proyecto
+## 1. Descripción del proyecto
 
-| Campo | Valor |
-| --- | --- |
-| Producto | EcoShop — e-commerce sostenible con impacto ambiental visible |
-| Objetivo | Vender productos ecológicos y comunicar huella de carbono, materiales y certificaciones de forma comprensible |
-| Duración | 5 semanas |
-| Modalidad | Simulación / trabajo en equipo |
-| Rol principal | Full Stack |
-| Stack base | Next.js 16.4 · React 19 · TypeScript · Tailwind 4 · shadcn/ui |
-| Auth | Better Auth 1.7 + Prisma adapter |
-| Datos | PostgreSQL (Neon) + Prisma 7 + `@prisma/adapter-pg` |
-| Pagos | MercadoPago Checkout Pro (sandbox); Stripe opcional |
-| Deploy | Vercel + Neon |
-| Entregables | 5, uno por semana |
+EcoShop es una plataforma de comercio electrónico sostenible que permite conectar marcas responsables con consumidores mediante información ambiental transparente.
 
----
+Cada producto y compra permite medir y visualizar:
 
-## Los 5 entregables
+- Huella de carbono (CO₂e).
+- Materiales reciclados.
+- Impacto del transporte.
+- Certificaciones ambientales.
+- Impacto ambiental acumulado de las compras.
 
-| # | Semana | Entregable | Resultado demostrable | Archivo |
-| --- | --- | --- | --- | --- |
-| D1 | Semana 1 | Base + storefront | Landing, auth, datos semilla y catálogo con filtros, búsqueda y ficha básica, desplegado | [`01-entregable-1-base-y-catalogo.md`](01-entregable-1-base-y-catalogo.md) |
-| D2 | Semana 2 | Impacto + experiencia de producto | Motor de impacto reproducible, eco-badges, ficha completa, certificaciones, metodología y recomendaciones | [`02-entregable-2-impacto-y-ficha.md`](02-entregable-2-impacto-y-ficha.md) |
-| D3 | Semana 3 | Compra | Carrito persistente, checkout, pago sandbox, pedido, impacto del pedido, email y historial | [`03-entregable-3-carrito-y-checkout.md`](03-entregable-3-carrito-y-checkout.md) |
-| D4 | Semana 4 | Panel de marcas | Acceso por rol, CRUD de productos, inventario, certificaciones, pedidos y métricas verdes | [`04-entregable-4-panel-de-marcas.md`](04-entregable-4-panel-de-marcas.md) |
-| D5 | Semana 5 | Cuenta + cierre | Dashboard de impacto del usuario, eco-wallet/comparador, calidad, deploy final y demo | [`05-entregable-5-dashboard-y-cierre.md`](05-entregable-5-dashboard-y-cierre.md) |
+### Objetivos del MVP
 
-### Dependencias
+1. Implementar un marketplace funcional.
+2. Incorporar un motor de cálculo de huella de carbono.
+3. Permitir comparar hasta tres productos.
+4. Implementar un carrito de compras multimarca.
+5. Integrar Mercado Pago Checkout Pro en Sandbox.
+6. Desarrollar paneles de administración para marcas y administradores.
+7. Incorporar un asistente de recomendaciones sostenibles mediante IA.
 
-```txt
-D1 ──► D2 ──► D3 ──► D4 ──► D5
- │      │      │      │
- └──────┴──────┴──────┘
-   Base de datos, auth, diseño y deploy se usan en todos.
+## 2. Stack tecnológico
+
+Todas las herramientas seleccionadas cuentan con planes gratuitos o entornos Sandbox.
+
+| Capa | Tecnología | Justificación |
+|---|---|---|
+| Framework | Next.js 16 (App Router) | Renderizado híbrido y optimización SEO. |
+| UI | React 19 | Interactividad y componentes. |
+| Lenguaje | TypeScript (Strict) | Tipado estricto. Prohibido `any`. |
+| Estilos | Tailwind CSS 4 | Sistema de estilos. |
+| Componentes | shadcn/ui | Componentes accesibles y personalizables. |
+| Iconos | lucide-react | Iconografía ligera. |
+| Base de datos | PostgreSQL en Neon Free | Persistencia y database branching. |
+| ORM | Prisma 7 + `@prisma/adapter-pg` | Acceso tipado a PostgreSQL. |
+| Autenticación | Better Auth | Sesiones seguras mediante cookies HttpOnly / Secure. |
+| Validación | Zod | Validación estricta de datos. |
+| API | Next.js Route Handlers | Endpoints del servidor. |
+| Documentación API | Swagger / OpenAPI | Contratos y documentación técnica. |
+| Pagos | Mercado Pago Checkout Pro | Integración de pagos en Sandbox. |
+| IA | Google Gemini API / Groq | Recomendaciones sostenibles. |
+| Calidad | Biome | Formateo y linting. |
+| Git Hooks | Husky + lint-staged | Validaciones antes de cada commit. |
+| CI/CD | GitHub Actions | Automatización de verificaciones. |
+| Hosting | Vercel Hobby | Despliegue y previews. |
+| Email | Resend Free Tier (opcional) | Envío de correos. |
+
+### Roles y permisos (RBAC)
+
+| Rol | Permisos |
+|---|---|
+| `CUSTOMER` | Navegación, comparación, compras y consulta del impacto ambiental. |
+| `BRAND_MANAGER` | Administración de productos, inventario y perfil ambiental de su marca. |
+| `ADMIN` | Administración general, aprobación de marcas y certificaciones. |
+
+## 3. Arquitectura del sistema
+
+Se adopta una arquitectura de **Monolito Modular en Next.js (App Router)**, descartando la complejidad operativa de un monorepo multipaquete.
+
+La separación por dominios permite que los equipos trabajen en paralelo y minimiza conflictos de integración.
+
+### Estructura de módulos
+
+Ubicación principal: `src/modules/`
+
+- `auth`: autenticación y sesiones.
+- `users`: gestión de usuarios.
+- `brands`: gestión de marcas.
+- `products`: catálogo de productos.
+- `inventory`: gestión de inventario.
+- `sustainability`: cálculo e información ambiental.
+- `cart`: carrito de compras.
+- `orders`: gestión de pedidos.
+- `payments`: procesamiento de pagos.
+- `ai-advisor`: asistente de sostenibilidad.
+
+Cada módulo encapsula:
+
+- Esquemas de validación Zod.
+- Lógica de negocio (servicios).
+- Acceso a Prisma (repositorios).
+
+### Modelo de datos
+
+El esquema completo se implementa desde la Semana 1.
+
+Entidades:
+
+- `users`
+- `brands`
+- `brand_members`
+- `categories`
+- `products`
+- `inventory`
+- `environmental_profiles`
+- `environmental_factors`
+- `certifications`
+- `impact_calculations`
+- `carts`
+- `orders`
+- `order_items`
+- `payments`
+- `user_impact`
+
+### Datos semilla (Seed)
+
+El archivo `prisma/seed.ts` debe generar un entorno reproducible con:
+
+| Entidad | Cantidad |
+|---|---:|
+| Marcas | 3 |
+| Categorías | 5 |
+| Certificaciones | 6 |
+| Productos | 30 |
+| Usuarios de prueba | 4 |
+
+Los cuatro usuarios de prueba deben contemplar distintos roles.
+
+### Motor de impacto ambiental
+
+Cada producto y pedido calcula su huella ambiental estimada mediante factores configurables y trazables.
+
+Los factores se clasifican en:
+
+- Declarado por marca.
+- Respaldado documentalmente.
+- Estimado.
+
+**Fórmula de cálculo:**
+
+```text
+CO2e total (kg) =
+Emisiones de Producción +
+Emisiones de Transporte +
+Emisiones de Embalaje
 ```
 
-- D2 necesita el catálogo y los datos de producto de D1.
-- D3 necesita auth, productos y cálculo de impacto de D1–D2.
-- D4 necesita auth por roles, productos y pedidos de D1–D3.
-- D5 necesita pedidos, puntos y métricas de D3–D4.
+Al confirmar una compra, `order_items` almacena una instantánea (`snapshot`) inmutable de:
+
+- Precio vigente.
+- Indicadores ambientales vigentes.
+
+Esto garantiza la trazabilidad histórica de cada operación.
+
+## 4. Estrategia de inteligencia artificial
+
+La IA se implementa en dos frentes complementarios.
+
+### 4.1. IA integrada en el producto (Eco-Asistente)
+
+Endpoint:
+
+`POST /api/ai/sustainability-advisor`
+
+Conectado a Google Gemini API Free Tier.
+
+Funciones:
+
+1. Traducir la ficha técnica ambiental de un producto a una explicación sencilla para el consumidor.
+2. Sugerir alternativas del catálogo con menor huella de CO₂e.
+
+**Disponibilidad y fallback:**
+
+- Caché en base de datos o memoria por producto.
+- Motor de respaldo determinístico.
+- Consultas SQL ordenadas por menor CO₂e.
+- Disponibilidad continua ante límites de peticiones gratuitas.
+
+### 4.2. IA para el equipo de ingeniería
+
+Uso guiado de IA generativa para:
+
+1. Crear un dataset realista de 30 productos sostenibles para `seed.ts`.
+2. Asistir en la revisión de Pull Requests, buscando vulnerabilidades de seguridad y fallos de tipado.
+3. Redactar casos de prueba límite (`edge cases`) y datos de prueba para QA Manual.
+
+## 5. Seguridad, privacidad y buenas prácticas
+
+### 5.1. Autorización efectiva en servidor
+
+- El middleware o proxy se utiliza únicamente para redirecciones optimistas de UX.
+- Toda ruta protegida, Server Action y Route Handler verifica la sesión y el rol en el servidor.
+- Un `BRAND_MANAGER` solo puede editar productos e inventario pertenecientes a su `brandId`.
+- Se previene el acceso no autorizado mediante IDOR.
+
+### 5.2. Integridad financiera y Webhooks
+
+- Los precios, descuentos y disponibilidad de stock se recalculan siempre en el servidor.
+- Nunca se confía en los totales enviados desde el cliente.
+- El webhook de Mercado Pago valida la firma y el origen de la notificación.
+- Se consulta directamente la API de Mercado Pago antes de marcar un pedido como `PAID`.
+- El descuento de stock se realiza de forma transaccional.
+
+### 5.3. Gestión de secretos y GDPR
+
+- Validación estricta de variables de entorno al iniciar.
+- Archivo `src/lib/env.ts` implementado con Zod.
+- Archivo `.env.example` actualizado.
+- Prohibición de subir credenciales al repositorio.
+- Política de privacidad clara.
+- Minimización de datos personales.
+- Opción de exportación y eliminación de cuentas de usuario.
+
+### 5.4. Sostenibilidad digital y rendimiento
+
+Objetivo de carga: **menos de 2 segundos**.
+
+- Optimización de imágenes mediante `next/image`.
+- Formatos WebP y AVIF.
+- Paginación controlada: 12 productos por página.
+- Consultas Prisma con `select` explícito.
+- Modo oscuro opcional para reducir el consumo energético en pantallas OLED.
 
 ---
 
-## Calendario de trabajo
+## 6. Plan de ejecución de 4 semanas
 
-### Semana 1 — Base + storefront
+**Cronograma maestro:** 14 de diciembre de 2026 – 8 de enero de 2027.
 
-| Día | Foco |
-| --- | --- |
-| Lunes | Repo, variables de entorno, Neon, Prisma, Better Auth, CI, deploy inicial |
-| Martes | Modelo de datos, seed de marcas/categorías/certificaciones/productos |
-| Miércoles | Design tokens, layout, landing |
-| Jueves | Catálogo, filtros, búsqueda, ficha básica, auth UI |
-| Viernes | Responsive, accesibilidad básica, deploy y demo de D1 |
+Cada semana finaliza con una demostración funcional en el entorno público de Vercel y una validación formal de QA.
 
-### Semana 2 — Impacto + ficha
+### Semana 1 (14 al 18 de diciembre): Fundaciones, base de datos, autenticación y Storefront público
 
-| Día | Foco |
-| --- | --- |
-| Lunes | Motor de impacto puro + tests |
-| Martes | Panel de impacto en ficha, desglose y eco-badges |
-| Miércoles | Certificaciones, metodología, comparación con promedio |
-| Jueves | Recomendaciones, filtros por impacto, SEO de producto |
-| Viernes | QA, contenido, deploy y demo de D2 |
+| Equipo | Responsabilidades y entregables | Criterios de aceptación (DoD) |
+|---|---|---|
+| **Full Stack** | Inicializar Next.js 16 + TypeScript Strict + Biome + Husky. Configurar GitHub Actions (`lint`, `typecheck`, `build`), variables de entorno (`env.ts`) y despliegue inicial en Vercel conectado a Neon. | Repositorio protegido con ramas `main`, `develop` y `feat/*`. URL pública operativa desde el Día 2. |
+| **Back End** | Implementar `schema.prisma` completo, migraciones iniciales y `seed.ts` (3 marcas, 5 categorías, 6 certificaciones, 30 productos y 4 usuarios). Configurar Better Auth y endpoints públicos de catálogo. | `migrate reset` + `seed` recrea la base desde cero sin errores. Login, registro y logout con cookies seguras. |
+| **Front End** | Construir Shell visual (Header, Footer, menú móvil y estados de carga/error/vacío), Landing Page, catálogo (`/productos`) con búsqueda, filtros y paginación, y ficha de producto (`/producto/[slug]`). | Navegación fluida en móvil y desktop. Búsqueda y filtros combinados funcionales. |
+| **QA Manual** | Configurar entorno de pruebas, redactar el Plan Maestro de Pruebas y ejecutar smoke tests de autenticación, registro, filtros del catálogo y responsividad móvil. | Matriz de casos de prueba S1 ejecutada. Cero bloqueantes en flujo público y autenticación. |
 
-### Semana 3 — Compra
+### Semana 2 (21 al 25 de diciembre): Motor ambiental, comparador, carrito e inventario
 
-| Día | Foco |
-| --- | --- |
-| Lunes | Carrito (estado, persistencia, stock) |
-| Martes | Checkout, dirección, totales en servidor y orden pendiente |
-| Miércoles | Preferencia MercadoPago y redirect sandbox |
-| Jueves | Webhook idempotente, estados de pedido, stock y email |
-| Viernes | Confirmación, historial, E2E de compra, demo de D3 |
+| Equipo | Responsabilidades y entregables | Criterios de aceptación (DoD) |
+|---|---|---|
+| **Full Stack** | Integrar flujo del carrito persistente (invitado sincronizado al iniciar sesión), validación de stock en tiempo real y arquitectura del módulo `sustainability`. | Sincronización exacta entre estado local y carrito en base de datos al autenticarse. |
+| **Back End** | Desarrollar calculadora de CO₂e (producción + transporte + embalaje), gestión de factores de emisión, endpoints de comparación de productos y reserva/validación de inventario. | Cálculos determinísticos auditables y validación estricta de stock insuficiente en API. |
+| **Front End** | Diseñar visualización de eco-badges (Bajo/Medio/Neutro impacto), desglose de huella de carbono en ficha, vista de Comparador (hasta 3 productos lado a lado) y drawer/página de Carrito con impacto acumulado. | Comparador claro con métricas homogéneas y actualización instantánea de CO₂e en carrito. |
+| **QA Manual** | Validar exactitud matemática de la calculadora ambiental contra casos de prueba manuales, pruebas de límites en comparador (0, 2, 3 y más de 3 ítems) y control de stock en carrito. | 100% de precisión en fórmulas de CO₂e y bloqueo efectivo ante falta de stock. |
 
-### Semana 4 — Panel de marcas
+### Semana 3 (28 de diciembre al 1 de enero): Pagos, paneles B2B/Admin e IA
 
-| Día | Foco |
-| --- | --- |
-| Lunes | Roles, acceso por marca y shell de admin |
-| Martes | CRUD de productos + impacto con preview |
-| Miércoles | Inventario, imágenes y certificaciones |
-| Jueves | Pedidos de la marca y métricas verdes |
-| Viernes | Autorización, QA, deploy y demo de D4 |
+| Equipo | Responsabilidades y entregables | Criterios de aceptación (DoD) |
+|---|---|---|
+| **Full Stack** | Implementar flujo de Checkout completo, generación de preferencia en Mercado Pago Sandbox, Webhook de confirmación de pago y creación de órdenes con snapshot ambiental. | Compra aprobada en Sandbox actualiza pedido a `PAID` y descuenta stock automáticamente. |
+| **Back End** | Construir APIs protegidas para `BRAND_MANAGER` (CRUD de productos, stock y perfil ambiental) y `ADMIN` (aprobar marcas/certificaciones), más integración del Eco-Asistente con Gemini API. | Aislamiento estricto por marca (RBAC) y respuesta del asistente IA con fallback activo. |
+| **Front End** | Desarrollar Panel de Marca (`/marca`), Panel de Administración (`/admin`), Dashboard de Impacto del Comprador (`/cuenta`, con historial de pedidos y CO₂e evitado) y widget de Recomendador IA. | Flujos completos de gestión para marcas/admin y visualización clara del impacto histórico del usuario. |
+| **QA Manual** | Ejecutar pruebas end-to-end de pagos en Mercado Pago Sandbox (aprobado, pendiente, rechazado), pruebas de seguridad de roles (intento de acceso cruzado entre marcas) y validación de respuestas IA. | Cero brechas de autorización entre roles y manejo correcto de estados de pago. |
 
-### Semana 5 — Cuenta + cierre
+### Semana 4 (4 al 8 de enero): Estabilización, auditoría QA/Seguridad, performance y entrega final
 
-| Día | Foco |
-| --- | --- |
-| Lunes | Dashboard de impacto del usuario e historial |
-| Martes | Eco-wallet y comparador (bonus) |
-| Miércoles | Calidad: a11y, performance, seguridad, SEO, tests |
-| Jueves | **Feature freeze** y preparación de demo |
-| Viernes | Deploy final, smoke test, presentación |
-
-> **Feature freeze:** jueves de la semana 5. Desde ese momento solo se corrigen bugs, se pule copy y se prepara la demo. No se agregan funcionalidades.
+| Equipo | Responsabilidades y entregables | Criterios de aceptación (DoD) |
+|---|---|---|
+| **Full Stack** | Hardening de seguridad (rate limiting en endpoints críticos, cabeceras CSP/HSTS), optimización de tiempos de carga (menos de 2 segundos) y congelamiento de código (`code freeze`) el miércoles 6 de enero. | Lighthouse Performance y Accesibilidad ≥ 90; cero errores críticos en logs de Vercel. |
+| **Back End** | Documentar endpoints en OpenAPI/Swagger, optimizar índices en PostgreSQL/Neon, verificar idempotencia de webhooks y refinar script de demostración final. | Documentación API completa y pruebas de idempotencia ante webhooks duplicados superadas. |
+| **Front End** | Auditoría de accesibilidad WCAG 2.2 AA (navegación por teclado, contraste y etiquetas ARIA), pulido responsive y, solo si el core está 100% estable, incorporación opcional de modo oscuro o sección educativa. | Interfaz pulida, consistente y sin regresiones visuales en móvil, tablet y escritorio. |
+| **QA Manual** | Ejecutar suite completa de regresión E2E sobre el recorrido crítico de aceptación: Admin habilita marca → Marca publica producto → Comprador compara, consulta IA, compra en Mercado Pago Sandbox y verifica su impacto acumulado. Emitir Informe Final de Calidad. | Acta de aprobación QA firmada y demostración final lista para entrega el viernes 8 de enero. |
 
 ---
 
-## Equipo y frentes de trabajo
+## 7. Gobernanza del equipo, flujo Git y entregables finales
 
-Si son 4 personas, esta división permite avanzar en paralelo sin pisarse:
+### 7.1. Flujo de trabajo en GitHub
 
-| Frente | Responsabilidad | Entregables principales |
-| --- | --- | --- |
-| **Platform / Data** | Prisma, auth, Server Actions, pagos, webhooks, seguridad | D1, D3, soporte D4 |
-| **Storefront** | Landing, catálogo, ficha, carrito, checkout UI | D1, D2, D3 |
-| **Admin / Impact** | Motor de impacto, panel de marcas, métricas, gráficos | D2, D4 |
-| **Design / QA / Content** | Design system, contenido educativo, pruebas, demo, deploy | Todos, D5 |
+Se establece el siguiente esquema de ramas:
 
-Si son 2–3 personas:
+| Rama | Propósito |
+|---|---|
+| `main` | Producción estable en Vercel. |
+| `develop` | Integración continua. |
+| `feat/modulo-tarea` | Desarrollo de nuevas funcionalidades. |
+| `fix/bug` | Corrección de errores. |
 
-- Junten Platform + Admin y Storefront + Design.
-- Recorten primero los bonus y las recomendaciones, nunca el flujo de compra.
-- Mantengan una persona como dueña de la integración y del deploy.
+**Reglas obligatorias:**
 
-Si es una sola persona:
+- Ningún código llega a `develop` o `main` sin superar GitHub Actions.
+- Todo cambio requiere al menos una revisión de código (`Code Review`).
+- Las ramas de funcionalidades y correcciones deben ser cortas.
+- Se mantiene la trazabilidad de los cambios mediante Pull Requests.
 
-- Sigan el orden D1 → D5 sin saltar.
-- Implementen solo lo marcado como **MVP obligatorio**.
-- Usen el modo mock de pago para la demo si la integración real consume demasiado tiempo.
+### 7.2. Convención de commits
 
----
+Se utilizará Conventional Commits para mantener una trazabilidad uniforme.
 
-## Reglas globales de ejecución
+| Prefijo | Uso |
+|---|---|
+| `feat:` | Nuevas funcionalidades. |
+| `fix:` | Correcciones de errores. |
+| `chore:` | Tareas de mantenimiento. |
+| `docs:` | Documentación. |
+| `security:` | Cambios relacionados con seguridad. |
 
-1. **Vertical slices.** Cada semana deja un flujo usable de punta a punta; no “primero todo el backend y después todo el frontend”.
-2. **Deploy desde la semana 1.** Un preview en Vercel por semana, como mínimo. Integrar tarde cuesta más.
-3. **El servidor es la verdad.** Precios, stock, totales, impacto, roles y estado de pago se validan en el servidor. La UI solo refleja.
-4. **Server-first.** Lecturas en Server Components; mutaciones en Server Actions; cliente solo para interacción real (carrito, filtros instantáneos, gráficos, comparador).
-5. **Nada de greenwashing.** Todo dato ambiental se muestra como **estimación** y con metodología visible. No inventar sellos ni claims absolutos.
-6. **Presupuesto de alcance.** Si una feature no entra en el MVP, va al backlog. No se negocia a mitad de semana.
-7. **Una sola fuente de verdad por dato.** No duplicar el estado del servidor en `useState` sin motivo.
-8. **Documentar lo que cambia.** Decisiones importantes en `docs/DECISIONS.md` del proyecto; avance semanal en la bitácora.
+Ejemplos:
 
----
+```bash
+feat: implement sustainable product catalog
+fix: correct carbon footprint calculation
+chore: configure biome and husky
+docs: update project README
+security: validate brand manager permissions
+```
 
-## Definition of Done global
+### 7.3. Gestión del alcance y control de riesgos
 
-Una tarea está terminada cuando:
+Las siguientes funcionalidades quedan fuera del MVP Core y se documentan como **Fase 2 (Post-MVP)**:
 
-- [ ] Funciona de punta a punta en local y en el preview desplegado.
-- [ ] La autorización se valida en el servidor (sesión + ownership + rol).
-- [ ] Tiene estados de carga, error y vacío.
-- [ ] Es responsive y navegable con teclado.
-- [ ] `bun run lint`, `bun run typecheck` y los tests relevantes pasan.
-- [ ] No hay secretos ni datos privados expuestos.
-- [ ] Los datos semilla permiten demostrar el flujo sin crear todo a mano.
-- [ ] Se actualizó la documentación o bitácora correspondiente.
+- Eco-Wallet con puntos verdes.
+- Sistema de logros gamificados.
+- Pagos divididos entre vendedores.
+- Logística en tiempo real.
 
----
+Esta decisión permite garantizar una entrega funcional y de calidad dentro de las cuatro semanas comprometidas.
 
-## Stack decidido
+### 7.4. Paquete de entrega final
 
-| Capa | Elección | Nota |
-| --- | --- | --- |
-| Framework | Next.js 16.4 App Router + React 19 | Server Components, Server Actions, rutas dinámicas |
-| Lenguaje | TypeScript `strict` | Sin `any` innecesarios |
-| UI | Tailwind CSS 4 + shadcn/ui + lucide-react | Design system propio y editable |
-| Auth | Better Auth 1.7 + Prisma adapter | Email/password; Google OAuth opcional |
-| Base de datos | PostgreSQL en Neon | Free tier, branching, buen fit con Vercel |
-| ORM | Prisma 7 + `@prisma/adapter-pg` | Migraciones versionadas y tipos generados |
-| Validación | Zod 4 + React Hook Form | Formularios y Server Actions |
-| Pagos | MercadoPago Checkout Pro | Sandbox; abstracción para cambiar de proveedor |
-| Emails | Resend | Confirmación de pedido; en dev se loguea |
-| Imágenes | Cloudinary (unsigned preset) o URL | Fallback a URL para no bloquear el MVP |
-| Gráficos | Recharts | Solo en dashboards |
-| Tests | Vitest + Playwright | Unidad para impacto/dinero; E2E para compra/admin |
-| Tooling | Bun · Biome 2.6 · Husky · GitHub Actions | Consistente con el stack actual |
-| Deploy | Vercel + Neon | Preview por rama y producción separada |
+**Fecha de entrega: 8 de enero de 2027**
 
-> **Nota:** el proyecto CodeBug de este repo usa Prisma 7 en `package.json`, aunque su `docs/PLAN.md` mencione Drizzle. Para EcoShop se usa **Prisma 7**, que es lo que ya está instalado y evita una migración innecesaria.
+Los entregables obligatorios son:
+
+1. Aplicación desplegada en Vercel y conectada a Neon.
+2. Repositorio con:
+   - `README.md` técnico.
+   - `.env.example`.
+   - `prisma/seed.ts`.
+3. Documentación de API.
+4. Reporte de pruebas.
+5. Matriz de trazabilidad QA.
 
 ---
 
-## Qué NO se construye ahora
+## 8. Criterios generales de finalización del MVP
 
-- No se crea el proyecto Next.js.
-- No se instalan dependencias.
-- No se escribe el esquema Prisma real ni las migraciones.
-- No se implementa ninguna página.
+El proyecto se considera finalizado cuando se cumplen los siguientes objetivos:
 
-Cuando el equipo decida arrancar, el primer paso es crear el repositorio y ejecutar D1. Estos documentos son el contrato previo.
-
----
-
-## Decisiones que se pueden cambiar sin romper el plan
-
-| Decisión | Default | Alternativa |
-| --- | --- | --- |
-| Pasarela | MercadoPago Checkout Pro | Stripe Checkout |
-| Moneda | ARS configurable | USD, MXN, COP, CLP |
-| Checkout | Requiere cuenta | Guest checkout + email |
-| Carrito | `localStorage` + validación server-side | Carrito en base de datos |
-| Imágenes | Cloudinary unsigned | Vercel Blob, UploadThing o URL manual |
-| Modo oscuro | Opcional en D5 | Solo tema claro |
-| Bonus | Eco-wallet + comparador | Solo uno de los dos |
-| Analítica | Vercel Analytics opcional | Sin analítica en MVP |
-
-Cada cambio se anota como ADR corta en el proyecto. No se re-discute cada semana.
+- [ ] Aplicación desplegada y accesible públicamente.
+- [ ] Base de datos PostgreSQL operativa en Neon.
+- [ ] Migraciones y datos semilla reproducibles.
+- [ ] Autenticación y autorización RBAC funcionales.
+- [ ] Catálogo público con búsqueda, filtros y paginación.
+- [ ] Motor de cálculo ambiental operativo y auditable.
+- [ ] Comparador funcional de hasta tres productos.
+- [ ] Carrito multimarca persistente.
+- [ ] Checkout integrado con Mercado Pago Sandbox.
+- [ ] Webhooks verificados e idempotentes.
+- [ ] Panel de administración funcional.
+- [ ] Panel de gestión de marcas funcional.
+- [ ] Dashboard de impacto ambiental del comprador.
+- [ ] Eco-Asistente IA con fallback determinístico.
+- [ ] Controles de seguridad y privacidad implementados.
+- [ ] Accesibilidad WCAG 2.2 AA auditada.
+- [ ] Pipeline CI/CD operativo.
+- [ ] Suite de regresión E2E aprobada.
+- [ ] Documentación técnica y reporte QA entregados.
 
 ---
 
-## Archivos de este paquete
+## 9. Recursos e infraestructura
 
-| Archivo | Para qué |
-| --- | --- |
-| [`00-brief-y-alcance.md`](00-brief-y-alcance.md) | Contexto, usuarios, MVP, stack, decisiones, riesgos |
-| [`01-entregable-1-base-y-catalogo.md`](01-entregable-1-base-y-catalogo.md) | Semana 1 |
-| [`02-entregable-2-impacto-y-ficha.md`](02-entregable-2-impacto-y-ficha.md) | Semana 2 |
-| [`03-entregable-3-carrito-y-checkout.md`](03-entregable-3-carrito-y-checkout.md) | Semana 3 |
-| [`04-entregable-4-panel-de-marcas.md`](04-entregable-4-panel-de-marcas.md) | Semana 4 |
-| [`05-entregable-5-dashboard-y-cierre.md`](05-entregable-5-dashboard-y-cierre.md) | Semana 5 |
-| [`06-modelo-de-datos.md`](06-modelo-de-datos.md) | Entidades, campos, relaciones, índices y seed |
-| [`07-contratos-tecnicos-y-seguridad.md`](07-contratos-tecnicos-y-seguridad.md) | Rutas, acciones, pagos, caché, authz y variables |
-| [`08-diseno-qa-y-entrega.md`](08-diseno-qa-y-entrega.md) | Diseño, contenido, accesibilidad, pruebas y demo |
+| Servicio | Plan / modalidad | Utilización |
+|---|---|---|
+| Vercel | Hobby | Hosting y despliegues. |
+| Neon | Free | Base de datos PostgreSQL. |
+| GitHub Actions | Free | CI/CD y verificaciones automáticas. |
+| Mercado Pago | Sandbox | Procesamiento de pagos de prueba. |
+| Google Gemini | Free Tier | Eco-Asistente IA. |
+| Groq | Free Tier | Alternativa para IA. |
+| Resend | Free Tier opcional | Envío de correos. |
+
+**Presupuesto operativo previsto: USD 0**, utilizando los planes gratuitos y entornos Sandbox seleccionados.
 
 ---
 
-## Primer paso cuando se decida construir
+## 10. Referencias técnicas
 
-1. Confirmar o ajustar las decisiones de la tabla anterior.
-2. Crear el repositorio y leer la documentación local de Next.js 16 en `node_modules/next/dist/docs/`.
-3. Abrir `01-entregable-1-base-y-catalogo.md` y ejecutarlo completo.
-4. No abrir la semana 2 hasta cumplir los criterios de aceptación de D1.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [React Documentation](https://react.dev/)
+- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+- [shadcn/ui](https://ui.shadcn.com/)
+- [Prisma Documentation](https://www.prisma.io/docs)
+- [Neon Documentation](https://neon.com/docs)
+- [Better Auth Documentation](https://www.better-auth.com/docs)
+- [Zod Documentation](https://zod.dev/)
+- [Mercado Pago Developers](https://www.mercadopago.com/developers/)
+- [Google Gemini API](https://ai.google.dev/gemini-api/docs)
+- [Groq Documentation](https://console.groq.com/docs)
+- [GitHub Actions Documentation](https://docs.github.com/en/actions)
+- [Vercel Documentation](https://vercel.com/docs)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+---
+
+## Licencia y estado del proyecto
+
+**Proyecto:** EcoShop E-commerce Platform
+
+**Tipo:** Simulación laboral / MVP de comercio electrónico sostenible.
+
+**Estado:** Planificación técnica consolidada.
+
+**Duración prevista:** 4 semanas (20 días hábiles).
+
+**Entrega final:** 8 de enero de 2027.
