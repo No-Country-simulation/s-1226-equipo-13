@@ -1,0 +1,11 @@
+# Default owner (valido). Ajustar a teams/handles reales cuando existan.
+* @No-Country-simulation
+
+# Ownership por area (descomentar y reemplazar cuando se creen los teams):
+# /src/app/            @No-Country-simulation/frontend
+# /src/components/     @No-Country-simulation/frontend
+# /src/modules/        @No-Country-simulation/backend
+# /prisma/             @No-Country-simulation/backend
+# /qa/                 @No-Country-simulation/qa
+# /tests/              @No-Country-simulation/qa
+# /docs/               @No-Country-simulation/fullstack

@@ -1,0 +1,12 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Modelos de dominio (los define el equipo Back en la Semana 1):
+// users, brands, brand_members, categories, products, inventory,
+// environmental_profiles, environmental_factors, certifications,
+// impact_calculations, carts, orders, order_items, payments, user_impact
