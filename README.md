@@ -67,7 +67,6 @@ src/
 prisma/           # schema (stub), migrations, seed
 docker/           # init SQL local
 docs/             # arquitectura, api, database, git, ownership
-qa/               # plan de pruebas y reportes
 ```
 
 La separacion Front/Back se hace por **dominios y capas**, no por carpetas fisicas:
@@ -89,7 +88,6 @@ Ver `CONTRIBUTING.md` y `docs/git-workflow.md`.
 - [Flujo Git](docs/git-workflow.md)
 - [Ownership del equipo](docs/team-ownership.md)
 - [Plan maestro](docs/plan-maestro.md)
-- [Plan de pruebas QA](qa/plan-de-pruebas.md)
 
 ## Seguridad
 

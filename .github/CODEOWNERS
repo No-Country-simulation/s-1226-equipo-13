@@ -6,6 +6,5 @@
 # /src/components/     @No-Country-simulation/frontend
 # /src/modules/        @No-Country-simulation/backend
 # /prisma/             @No-Country-simulation/backend
-# /qa/                 @No-Country-simulation/qa
-# /tests/              @No-Country-simulation/qa
+# /tests/              @No-Country-simulation/fullstack
 # /docs/               @No-Country-simulation/fullstack

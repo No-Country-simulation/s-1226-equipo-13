@@ -23,8 +23,8 @@ fisicas. Cada equipo trabaja en zonas distintas para evitar conflictos de merge.
 
 ## QA Manual
 
-- `qa/**`, `tests/**`
-- Matriz de pruebas, regresion E2E, informe final.
+QA Manual trabaja en un entorno separado y **no modifica este repositorio**.
+El alcance de pruebas y sus artefactos se gestionan fuera del repo.
 
 ## CODEOWNERS
 
