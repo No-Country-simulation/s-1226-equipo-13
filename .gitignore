@@ -31,6 +31,9 @@ next-env.d.ts
 # testing
 /coverage
 
+# memoria IA (no versionada)
+/AI/
+
 # misc
 .DS_Store
 *.pem
