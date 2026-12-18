@@ -1,6 +1,5 @@
-
+import { Leaf, Search, ShoppingCart, UserRound } from "lucide-react";
 import Link from "next/link";
-import { ShoppingCart, Leaf, Search, UserRound } from "lucide-react";
 
 const navigation = [
   { label: "Inicio", href: "/" },
@@ -17,9 +16,7 @@ export default function SiteHeader() {
           <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
             <Leaf size={23} />
           </span>
-          <span className="text-2xl font-bold tracking-tight text-emerald-900">
-            EcoShop
-          </span>
+          <span className="text-2xl font-bold tracking-tight text-emerald-900">EcoShop</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
