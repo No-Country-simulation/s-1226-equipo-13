@@ -1,26 +1,22 @@
-
+import { ArrowRight, Leaf, Recycle, Sprout } from "lucide-react";
 import Link from "next/link";
 import MainLayout from "@/components/layout/main-layout";
-import { ArrowRight, Leaf, Recycle, Sprout } from "lucide-react";
 
 const benefits = [
   {
     icon: Leaf,
     title: "Consumo consciente",
-    description:
-      "Descubrí alternativas que priorizan el cuidado del medioambiente.",
+    description: "Descubrí alternativas que priorizan el cuidado del medioambiente.",
   },
   {
     icon: Recycle,
     title: "Economía circular",
-    description:
-      "Conocé marcas que promueven el aprovechamiento responsable de recursos.",
+    description: "Conocé marcas que promueven el aprovechamiento responsable de recursos.",
   },
   {
     icon: Sprout,
     title: "Impacto positivo",
-    description:
-      "Tomá decisiones de compra con mayor información sobre su impacto.",
+    description: "Tomá decisiones de compra con mayor información sobre su impacto.",
   },
 ];
 
@@ -40,8 +36,8 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-lg text-base leading-7 text-neutral-600 md:text-lg">
-              Explorá un marketplace que conecta personas con marcas
-              comprometidas con un futuro más sostenible.
+              Explorá un marketplace que conecta personas con marcas comprometidas con un futuro más
+              sostenible.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
@@ -84,8 +80,8 @@ export default function HomePage() {
             Comprar también puede generar un cambio.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-neutral-600">
-            EcoShop busca facilitar el acceso a productos y marcas que
-            incorporan criterios de sostenibilidad.
+            EcoShop busca facilitar el acceso a productos y marcas que incorporan criterios de
+            sostenibilidad.
           </p>
         </div>
 
@@ -102,13 +98,9 @@ export default function HomePage() {
                   <Icon size={25} />
                 </div>
 
-                <h3 className="text-lg font-bold text-neutral-900">
-                  {benefit.title}
-                </h3>
+                <h3 className="text-lg font-bold text-neutral-900">{benefit.title}</h3>
 
-                <p className="mt-3 text-sm leading-6 text-neutral-600">
-                  {benefit.description}
-                </p>
+                <p className="mt-3 text-sm leading-6 text-neutral-600">{benefit.description}</p>
               </article>
             );
           })}
