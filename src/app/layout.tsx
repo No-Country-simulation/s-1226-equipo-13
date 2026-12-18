@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -8,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | EcoShop",
   },
   description:
-    "Descubrí productos y marcas comprometidas con un consumo más sostenible.",
+    "Nuestros productos y marcas comprometidas con un consumo sostenible.",
 };
 
 export default function RootLayout({
