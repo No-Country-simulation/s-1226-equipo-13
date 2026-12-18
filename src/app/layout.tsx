@@ -6,8 +6,7 @@ export const metadata: Metadata = {
     default: "EcoShop | Marketplace sostenible",
     template: "%s | EcoShop",
   },
-  description:
-    "Nuestros productos y marcas comprometidas con un consumo sostenible.",
+  description: "Nuestros productos y marcas comprometidas con un consumo sostenible.",
 };
 
 export default function RootLayout({
