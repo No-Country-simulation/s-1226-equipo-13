@@ -1,6 +1,5 @@
-
-import Link from "next/link";
 import { Leaf } from "lucide-react";
+import Link from "next/link";
 
 export default function SiteFooter() {
   return (
@@ -12,25 +11,36 @@ export default function SiteFooter() {
             <span className="text-xl font-bold">EcoShop</span>
           </Link>
           <p className="max-w-sm text-sm leading-6 text-emerald-100/70">
-            Un marketplace para descubrir productos y marcas que apuestan por
-            un consumo más consciente y sostenible.
+            Un marketplace para descubrir productos y marcas que apuestan por un consumo más
+            consciente y sostenible.
           </p>
         </div>
 
         <div>
           <h2 className="mb-4 font-semibold">Explorá EcoShop</h2>
           <ul className="space-y-3 text-sm text-emerald-100/70">
-            <li><Link href="/productos" className="hover:text-white">Productos</Link></li>
-            <li><Link href="/marcas" className="hover:text-white">Marcas</Link></li>
-            <li><Link href="/sostenibilidad" className="hover:text-white">Sostenibilidad</Link></li>
+            <li>
+              <Link href="/productos" className="hover:text-white">
+                Productos
+              </Link>
+            </li>
+            <li>
+              <Link href="/marcas" className="hover:text-white">
+                Marcas
+              </Link>
+            </li>
+            <li>
+              <Link href="/sostenibilidad" className="hover:text-white">
+                Sostenibilidad
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div>
           <h2 className="mb-4 font-semibold">Nuestra propuesta</h2>
           <p className="text-sm leading-6 text-emerald-100/70">
-            Conectamos consumidores con alternativas de compra que consideran
-            su impacto ambiental.
+            Conectamos consumidores con alternativas de compra que consideran su impacto ambiental.
           </p>
         </div>
       </div>
