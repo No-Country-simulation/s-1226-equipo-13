@@ -1,79 +1,77 @@
-import { buscarProductoActivoPorSlug, buscarProductos } from "../repositories/product.repository";
-import type { FiltrosCatalogo } from "../schemas/catalog.schema";
+import { findActiveProductBySlug, findProducts } from "../repositories/product.repository";
+import type { CatalogFilters } from "../schemas/catalog.schema";
 
-function decimalComoTexto(valor: { toFixed: (digitos: number) => string } | null, digitos: number) {
-  return valor === null ? null : valor.toFixed(digitos);
+function decimalToString(value: { toFixed: (digits: number) => string } | null, digits: number) {
+  return value === null ? null : value.toFixed(digits);
 }
 
-function serializarProducto(
-  producto: NonNullable<Awaited<ReturnType<typeof buscarProductoActivoPorSlug>>>,
+function serializeProduct(
+  product: NonNullable<Awaited<ReturnType<typeof findActiveProductBySlug>>>,
 ) {
-  const calculoImpacto = producto.impactCalculations[0] ?? null;
-  const perfil = producto.environmentalProfile;
+  const impactCalculation = product.impactCalculations[0] ?? null;
+  const environmentalProfile = product.environmentalProfile;
 
   return {
-    id: producto.id,
-    nombre: producto.name,
-    slug: producto.slug,
-    descripcion: producto.description,
-    precio: producto.price.toFixed(2),
-    moneda: producto.currency,
-    imagenUrl: producto.imageUrl,
-    creadoEn: producto.createdAt.toISOString(),
-    marca: producto.brand,
-    categoria: producto.category,
-    disponible: producto.inventory
-      ? producto.inventory.quantity > producto.inventory.reserved
-      : false,
-    perfilAmbiental: perfil
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    description: product.description,
+    price: product.price.toFixed(2),
+    currency: product.currency,
+    imageUrl: product.imageUrl,
+    createdAt: product.createdAt.toISOString(),
+    brand: product.brand,
+    category: product.category,
+    inStock: product.inventory ? product.inventory.quantity > product.inventory.reserved : false,
+    environmentalProfile: environmentalProfile
       ? {
-          materialesRecicladosPorcentaje: decimalComoTexto(perfil.recycledMaterials, 2),
-          paisDeOrigen: perfil.originCountry,
-          huellaCarbonoKg: decimalComoTexto(perfil.carbonFootprintKg, 3),
-          consumoAguaLitros: decimalComoTexto(perfil.waterUsageLiters, 2),
-          consumoEnergiaKwh: decimalComoTexto(perfil.energyUsageKwh, 2),
-          tipoEmbalaje: perfil.packagingType,
-          distanciaTransporteKm: decimalComoTexto(perfil.transportDistanceKm, 2),
-          tipoFuente: perfil.sourceType,
-          notas: perfil.notes,
+          recycledMaterialsPercentage: decimalToString(environmentalProfile.recycledMaterials, 2),
+          originCountry: environmentalProfile.originCountry,
+          carbonFootprintKg: decimalToString(environmentalProfile.carbonFootprintKg, 3),
+          waterUsageLiters: decimalToString(environmentalProfile.waterUsageLiters, 2),
+          energyUsageKwh: decimalToString(environmentalProfile.energyUsageKwh, 2),
+          packagingType: environmentalProfile.packagingType,
+          transportDistanceKm: decimalToString(environmentalProfile.transportDistanceKm, 2),
+          sourceType: environmentalProfile.sourceType,
+          notes: environmentalProfile.notes,
         }
       : null,
-    calculoImpacto: calculoImpacto
+    impactCalculation: impactCalculation
       ? {
-          produccionCo2eKg: calculoImpacto.productionCo2e.toFixed(3),
-          transporteCo2eKg: calculoImpacto.transportCo2e.toFixed(3),
-          embalajeCo2eKg: calculoImpacto.packagingCo2e.toFixed(3),
-          totalCo2eKg: calculoImpacto.totalCo2e.toFixed(3),
-          versionFormula: calculoImpacto.formulaVersion,
-          calculadoEn: calculoImpacto.calculatedAt.toISOString(),
+          productionCo2eKg: impactCalculation.productionCo2e.toFixed(3),
+          transportCo2eKg: impactCalculation.transportCo2e.toFixed(3),
+          packagingCo2eKg: impactCalculation.packagingCo2e.toFixed(3),
+          totalCo2eKg: impactCalculation.totalCo2e.toFixed(3),
+          formulaVersion: impactCalculation.formulaVersion,
+          calculatedAt: impactCalculation.calculatedAt.toISOString(),
         }
       : null,
   };
 }
 
-export async function listarProductos(filtros: FiltrosCatalogo) {
-  const resultado = await buscarProductos(filtros);
+export async function getProductList(filters: CatalogFilters) {
+  const result = await findProducts(filters);
 
   return {
-    datos: resultado.productos.map(serializarProducto),
-    paginacion: {
-      pagina: filtros.pagina,
-      porPagina: resultado.porPagina,
-      total: resultado.total,
-      totalPaginas: Math.ceil(resultado.total / resultado.porPagina),
+    data: result.products.map(serializeProduct),
+    pagination: {
+      page: filters.page,
+      perPage: result.perPage,
+      total: result.total,
+      totalPages: Math.ceil(result.total / result.perPage),
     },
-    filtrosAplicados: {
-      q: filtros.q ?? null,
-      categoria: filtros.categoria ?? null,
-      marca: filtros.marca ?? null,
-      precioMinimo: filtros.precioMinimo ?? null,
-      precioMaximo: filtros.precioMaximo ?? null,
-      orden: filtros.orden,
+    appliedFilters: {
+      q: filters.q ?? null,
+      category: filters.category ?? null,
+      brand: filters.brand ?? null,
+      minPrice: filters.minPrice ?? null,
+      maxPrice: filters.maxPrice ?? null,
+      sort: filters.sort,
     },
   };
 }
 
-export async function obtenerProductoPorSlug(slug: string) {
-  const producto = await buscarProductoActivoPorSlug(slug);
-  return producto ? serializarProducto(producto) : null;
+export async function getProductBySlug(slug: string) {
+  const product = await findActiveProductBySlug(slug);
+  return product ? serializeProduct(product) : null;
 }

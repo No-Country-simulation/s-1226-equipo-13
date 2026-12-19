@@ -1,22 +1,22 @@
-import { obtenerProductoPorSlug, slugProductoSchema } from "@/modules/products";
+import { getProductBySlug, productSlugSchema } from "@/modules/products";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const resultadoValidacion = slugProductoSchema.safeParse(slug);
+  const validationResult = productSlugSchema.safeParse(slug);
 
-  if (!resultadoValidacion.success) {
-    return Response.json({ error: "El slug del producto no es válido." }, { status: 400 });
+  if (!validationResult.success) {
+    return Response.json({ error: "The product slug is invalid." }, { status: 400 });
   }
 
   try {
-    const producto = await obtenerProductoPorSlug(resultadoValidacion.data);
-    if (!producto) {
-      return Response.json({ error: "Producto no encontrado." }, { status: 404 });
+    const product = await getProductBySlug(validationResult.data);
+    if (!product) {
+      return Response.json({ error: "Product not found." }, { status: 404 });
     }
 
-    return Response.json({ datos: producto });
+    return Response.json({ data: product });
   } catch (error) {
-    console.error("Error al obtener producto por slug:", error);
-    return Response.json({ error: "No se pudo cargar el producto." }, { status: 500 });
+    console.error("Failed to get product by slug:", error);
+    return Response.json({ error: "The product could not be loaded." }, { status: 500 });
   }
 }

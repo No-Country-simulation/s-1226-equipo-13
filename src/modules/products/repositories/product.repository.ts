@@ -1,8 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { getPrisma } from "@/lib/prisma";
-import type { FiltrosCatalogo } from "../schemas/catalog.schema";
+import type { CatalogFilters } from "../schemas/catalog.schema";
 
-const seleccionProducto = {
+const productSelect = {
   id: true,
   name: true,
   slug: true,
@@ -41,68 +41,68 @@ const seleccionProducto = {
   },
 } satisfies Prisma.ProductSelect;
 
-function construirWhere(filtros: FiltrosCatalogo): Prisma.ProductWhereInput {
+function buildProductWhere(filters: CatalogFilters): Prisma.ProductWhereInput {
   return {
     isActive: true,
     brand: { isActive: true },
-    ...(filtros.categoria ? { category: { slug: filtros.categoria } } : {}),
-    ...(filtros.marca ? { brand: { isActive: true, slug: filtros.marca } } : {}),
-    ...(filtros.q
+    ...(filters.category ? { category: { slug: filters.category } } : {}),
+    ...(filters.brand ? { brand: { isActive: true, slug: filters.brand } } : {}),
+    ...(filters.q
       ? {
           OR: [
-            { name: { contains: filtros.q, mode: "insensitive" } },
-            { description: { contains: filtros.q, mode: "insensitive" } },
-            { brand: { name: { contains: filtros.q, mode: "insensitive" }, isActive: true } },
-            { category: { name: { contains: filtros.q, mode: "insensitive" } } },
+            { name: { contains: filters.q, mode: "insensitive" } },
+            { description: { contains: filters.q, mode: "insensitive" } },
+            { brand: { name: { contains: filters.q, mode: "insensitive" }, isActive: true } },
+            { category: { name: { contains: filters.q, mode: "insensitive" } } },
           ],
         }
       : {}),
-    ...(filtros.precioMinimo !== undefined || filtros.precioMaximo !== undefined
+    ...(filters.minPrice !== undefined || filters.maxPrice !== undefined
       ? {
           price: {
-            ...(filtros.precioMinimo !== undefined ? { gte: filtros.precioMinimo } : {}),
-            ...(filtros.precioMaximo !== undefined ? { lte: filtros.precioMaximo } : {}),
+            ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+            ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
           },
         }
       : {}),
   };
 }
 
-function construirOrden(orden: FiltrosCatalogo["orden"]): Prisma.ProductOrderByWithRelationInput[] {
-  switch (orden) {
-    case "precio_asc":
+function buildProductOrder(sort: CatalogFilters["sort"]): Prisma.ProductOrderByWithRelationInput[] {
+  switch (sort) {
+    case "price_asc":
       return [{ price: "asc" }, { slug: "asc" }];
-    case "precio_desc":
+    case "price_desc":
       return [{ price: "desc" }, { slug: "asc" }];
-    case "nombre_asc":
+    case "name_asc":
       return [{ name: "asc" }, { slug: "asc" }];
-    case "recientes":
+    case "recent":
       return [{ createdAt: "desc" }, { slug: "asc" }];
   }
 }
 
-export async function buscarProductos(filtros: FiltrosCatalogo) {
+export async function findProducts(filters: CatalogFilters) {
   const prisma = getPrisma();
-  const where = construirWhere(filtros);
-  const porPagina = 12;
+  const where = buildProductWhere(filters);
+  const perPage = 12;
 
-  const [total, productos] = await Promise.all([
+  const [total, products] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({
       where,
-      select: seleccionProducto,
-      orderBy: construirOrden(filtros.orden),
-      skip: (filtros.pagina - 1) * porPagina,
-      take: porPagina,
+      select: productSelect,
+      orderBy: buildProductOrder(filters.sort),
+      skip: (filters.page - 1) * perPage,
+      take: perPage,
     }),
   ]);
 
-  return { productos, total, porPagina };
+  return { products, total, perPage };
 }
 
-export async function buscarProductoActivoPorSlug(slug: string) {
+export async function findActiveProductBySlug(slug: string) {
   return getPrisma().product.findFirst({
     where: { slug, isActive: true, brand: { isActive: true } },
-    select: seleccionProducto,
+    select: productSelect,
   });
 }

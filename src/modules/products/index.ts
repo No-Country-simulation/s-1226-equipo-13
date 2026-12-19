@@ -1,9 +1,3 @@
-export type { FiltrosCatalogo } from "./schemas/catalog.schema";
-export {
-  filtrosCatalogoSchema,
-  slugProductoSchema,
-} from "./schemas/catalog.schema";
-export {
-  listarProductos,
-  obtenerProductoPorSlug,
-} from "./services/catalog.service";
+export type { CatalogFilters } from "./schemas/catalog.schema";
+export { catalogFiltersSchema, productSlugSchema } from "./schemas/catalog.schema";
+export { getProductBySlug, getProductList } from "./services/catalog.service";

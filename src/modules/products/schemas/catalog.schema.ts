@@ -1,40 +1,43 @@
 import { z } from "zod";
 
-const slugValido = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const validSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const numeroPrecio = z
+const priceNumber = z
   .string()
-  .regex(/^\d+(?:\.\d{1,2})?$/, "Debe ser un precio no negativo con hasta dos decimales.")
+  .regex(
+    /^\d+(?:\.\d{1,2})?$/,
+    "Price must be a non-negative number with up to two decimal places.",
+  )
   .transform(Number);
 
-export const filtrosCatalogoSchema = z
+export const catalogFiltersSchema = z
   .object({
-    pagina: z.preprocess(
-      (valor) => (valor === undefined ? "1" : valor),
+    page: z.preprocess(
+      (value) => (value === undefined ? "1" : value),
       z
         .string()
-        .regex(/^[1-9]\d*$/, "La página debe ser un entero positivo.")
+        .regex(/^[1-9]\d*$/, "Page must be a positive integer.")
         .transform(Number)
-        .pipe(z.number().int().max(10000, "La página máxima permitida es 10000.")),
+        .pipe(z.number().int().max(10000, "The maximum page number is 10000.")),
     ),
     q: z.string().trim().min(1).max(100).optional(),
-    categoria: z.string().regex(slugValido, "La categoría debe ser un slug válido.").optional(),
-    marca: z.string().regex(slugValido, "La marca debe ser un slug válido.").optional(),
-    precioMinimo: numeroPrecio.optional(),
-    precioMaximo: numeroPrecio.optional(),
-    orden: z.enum(["recientes", "precio_asc", "precio_desc", "nombre_asc"]).default("recientes"),
+    category: z.string().regex(validSlug, "Category must be a valid slug.").optional(),
+    brand: z.string().regex(validSlug, "Brand must be a valid slug.").optional(),
+    minPrice: priceNumber.optional(),
+    maxPrice: priceNumber.optional(),
+    sort: z.enum(["recent", "price_asc", "price_desc", "name_asc"]).default("recent"),
   })
   .refine(
-    (filtros) =>
-      filtros.precioMinimo === undefined ||
-      filtros.precioMaximo === undefined ||
-      filtros.precioMinimo <= filtros.precioMaximo,
+    (filters) =>
+      filters.minPrice === undefined ||
+      filters.maxPrice === undefined ||
+      filters.minPrice <= filters.maxPrice,
     {
-      message: "El precio mínimo no puede superar el precio máximo.",
-      path: ["precioMinimo"],
+      message: "Minimum price cannot be greater than maximum price.",
+      path: ["minPrice"],
     },
   );
 
-export const slugProductoSchema = z.string().trim().regex(slugValido, "Slug inválido.");
+export const productSlugSchema = z.string().trim().regex(validSlug, "Invalid product slug.");
 
-export type FiltrosCatalogo = z.infer<typeof filtrosCatalogoSchema>;
+export type CatalogFilters = z.infer<typeof catalogFiltersSchema>;
