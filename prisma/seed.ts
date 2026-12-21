@@ -995,6 +995,22 @@ async function main() {
       region: "AR",
     },
     {
+      name: "Electricidad red LATAM",
+      type: "PRODUCTION" as const,
+      unit: "kgCO2e/kWh",
+      value: "0.350000",
+      sourceType: "ESTIMATED" as const,
+      region: "LATAM",
+    },
+    {
+      name: "Electricidad red global",
+      type: "PRODUCTION" as const,
+      unit: "kgCO2e/kWh",
+      value: "0.450000",
+      sourceType: "ESTIMATED" as const,
+      region: "GLOBAL",
+    },
+    {
       name: "Transporte camion liviano",
       type: "TRANSPORT" as const,
       unit: "kgCO2e/km",
