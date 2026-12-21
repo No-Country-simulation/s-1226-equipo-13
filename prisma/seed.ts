@@ -2,6 +2,11 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "better-auth/crypto";
+import type { ImpactFactorInput } from "../src/modules/sustainability/schemas/impact.schema";
+import {
+  buildImpactInputs,
+  calculateImpact,
+} from "../src/modules/sustainability/services/impact-calculator.service";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -27,11 +32,11 @@ type SeedProduct = {
     waterUsageLiters: string;
     energyUsageKwh: string;
     packagingType: string;
+    packagingWeightKg: string;
     transportDistanceKm: string;
     sourceType: "DECLARED" | "CERTIFIED" | "ESTIMATED";
     notes: string;
   };
-  impact: { productionCo2e: string; transportCo2e: string; packagingCo2e: string };
 };
 
 const brands = [
@@ -166,11 +171,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "3.50",
       energyUsageKwh: "0.80",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "180.00",
       sourceType: "CERTIFIED",
       notes: "Fórmula vegana, sin parabenos.",
     },
-    impact: { productionCo2e: "0.280", transportCo2e: "0.090", packagingCo2e: "0.050" },
   },
   {
     slug: "acondicionador-solido-karite",
@@ -189,11 +194,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "3.80",
       energyUsageKwh: "0.85",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "180.00",
       sourceType: "CERTIFIED",
       notes: "Libre de crueldad animal.",
     },
-    impact: { productionCo2e: "0.310", transportCo2e: "0.090", packagingCo2e: "0.060" },
   },
   {
     slug: "jabon-natural-calendula",
@@ -212,11 +217,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "2.10",
       energyUsageKwh: "0.40",
       packagingType: "Papel kraft compostable",
+      packagingWeightKg: "0.015",
       transportDistanceKm: "120.00",
       sourceType: "DECLARED",
       notes: "Hecho a mano en lotes pequeños.",
     },
-    impact: { productionCo2e: "0.140", transportCo2e: "0.050", packagingCo2e: "0.020" },
   },
   {
     slug: "cepillo-dental-bambu",
@@ -235,11 +240,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "1.20",
       energyUsageKwh: "0.25",
       packagingType: "Caja de cartón sin plástico",
+      packagingWeightKg: "0.045",
       transportDistanceKm: "220.00",
       sourceType: "ESTIMATED",
       notes: "Mango compostable.",
     },
-    impact: { productionCo2e: "0.060", transportCo2e: "0.040", packagingCo2e: "0.020" },
   },
   {
     slug: "desodorante-natural-citrico",
@@ -258,11 +263,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "2.60",
       energyUsageKwh: "0.55",
       packagingType: "Frasco de vidrio reutilizable",
+      packagingWeightKg: "0.200",
       transportDistanceKm: "180.00",
       sourceType: "DECLARED",
       notes: "Envase retornable.",
     },
-    impact: { productionCo2e: "0.220", transportCo2e: "0.080", packagingCo2e: "0.050" },
   },
   {
     slug: "protector-solar-mineral",
@@ -281,11 +286,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "5.20",
       energyUsageKwh: "1.30",
       packagingType: "Tubo de aluminio reciclable",
+      packagingWeightKg: "0.040",
       transportDistanceKm: "200.00",
       sourceType: "CERTIFIED",
       notes: "Apto para piel sensible.",
     },
-    impact: { productionCo2e: "0.520", transportCo2e: "0.140", packagingCo2e: "0.120" },
   },
 
   // Tierra Viva - Limpieza (2) + Alimentos (2) = 4 more (total 10)
@@ -306,11 +311,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "4.80",
       energyUsageKwh: "1.10",
       packagingType: "Botella PET 100% reciclado",
+      packagingWeightKg: "0.030",
       transportDistanceKm: "160.00",
       sourceType: "DECLARED",
       notes: "Fórmula concentrada para reducir transporte.",
     },
-    impact: { productionCo2e: "0.390", transportCo2e: "0.130", packagingCo2e: "0.120" },
   },
   {
     slug: "limpiador-multiuso-vinagre",
@@ -329,11 +334,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "3.10",
       energyUsageKwh: "0.70",
       packagingType: "Botella de vidrio retornable",
+      packagingWeightKg: "0.320",
       transportDistanceKm: "160.00",
       sourceType: "DECLARED",
       notes: "Apto para superficies de cocina.",
     },
-    impact: { productionCo2e: "0.260", transportCo2e: "0.120", packagingCo2e: "0.100" },
   },
   {
     slug: "granola-organica-andina",
@@ -352,11 +357,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "18.00",
       energyUsageKwh: "1.60",
       packagingType: "Bolsa de papel compostable",
+      packagingWeightKg: "0.012",
       transportDistanceKm: "420.00",
       sourceType: "CERTIFIED",
       notes: "Ingredientes orgánicos certificados.",
     },
-    impact: { productionCo2e: "0.620", transportCo2e: "0.220", packagingCo2e: "0.080" },
   },
   {
     slug: "mermelada-frutos-rojos",
@@ -375,11 +380,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "12.50",
       energyUsageKwh: "1.10",
       packagingType: "Frasco de vidrio reciclable",
+      packagingWeightKg: "0.180",
       transportDistanceKm: "260.00",
       sourceType: "DECLARED",
       notes: "Producción en pequeña escala.",
     },
-    impact: { productionCo2e: "0.430", transportCo2e: "0.160", packagingCo2e: "0.110" },
   },
 
   // Andes Wear - Indumentaria (10)
@@ -400,11 +405,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "120.00",
       energyUsageKwh: "4.50",
       packagingType: "Bolsa de papel reciclado",
+      packagingWeightKg: "0.012",
       transportDistanceKm: "350.00",
       sourceType: "CERTIFIED",
       notes: "Algodón orgánico certificado.",
     },
-    impact: { productionCo2e: "2.100", transportCo2e: "0.450", packagingCo2e: "0.250" },
   },
   {
     slug: "buzo-fibra-reciclada",
@@ -422,12 +427,12 @@ const products: SeedProduct[] = [
       carbonFootprintKg: "4.900",
       waterUsageLiters: "60.00",
       energyUsageKwh: "8.20",
-      packagingType: "Bolsa compostable",
+      packagingType: "Bolsa compostable de papel",
+      packagingWeightKg: "0.010",
       transportDistanceKm: "420.00",
       sourceType: "DECLARED",
       notes: "75% poliéster reciclado.",
     },
-    impact: { productionCo2e: "3.800", transportCo2e: "0.800", packagingCo2e: "0.300" },
   },
   {
     slug: "pantalon-lino-natural",
@@ -446,11 +451,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "90.00",
       energyUsageKwh: "5.80",
       packagingType: "Bolsa de papel reciclado",
+      packagingWeightKg: "0.012",
       transportDistanceKm: "650.00",
       sourceType: "ESTIMATED",
       notes: "Fibra natural de bajo riego.",
     },
-    impact: { productionCo2e: "2.700", transportCo2e: "0.700", packagingCo2e: "0.200" },
   },
   {
     slug: "campera-denim-reciclado",
@@ -469,11 +474,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "85.00",
       energyUsageKwh: "10.50",
       packagingType: "Bolsa de papel reciclado",
+      packagingWeightKg: "0.012",
       transportDistanceKm: "380.00",
       sourceType: "DECLARED",
       notes: "Denim post-industrial recuperado.",
     },
-    impact: { productionCo2e: "4.900", transportCo2e: "0.900", packagingCo2e: "0.400" },
   },
   {
     slug: "zapatillas-lona-reciclada",
@@ -492,11 +497,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "70.00",
       energyUsageKwh: "9.10",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "1200.00",
       sourceType: "ESTIMATED",
       notes: "Suela de caucho natural.",
     },
-    impact: { productionCo2e: "3.900", transportCo2e: "1.200", packagingCo2e: "0.300" },
   },
   {
     slug: "medias-algodon-organico-pack-x3",
@@ -515,11 +520,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "35.00",
       energyUsageKwh: "1.90",
       packagingType: "Banda de papel reciclado",
+      packagingWeightKg: "0.008",
       transportDistanceKm: "300.00",
       sourceType: "CERTIFIED",
       notes: "Pack libre de plástico.",
     },
-    impact: { productionCo2e: "0.820", transportCo2e: "0.200", packagingCo2e: "0.080" },
   },
   {
     slug: "gorra-cañamo",
@@ -538,11 +543,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "25.00",
       energyUsageKwh: "2.40",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "320.00",
       sourceType: "DECLARED",
       notes: "Cáñamo de bajo impacto hídrico.",
     },
-    impact: { productionCo2e: "1.050", transportCo2e: "0.300", packagingCo2e: "0.150" },
   },
   {
     slug: "mochila-pet-reciclado",
@@ -561,11 +566,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "28.00",
       energyUsageKwh: "7.00",
       packagingType: "Bolsa de tela reutilizable",
+      packagingWeightKg: "0.080",
       transportDistanceKm: "400.00",
       sourceType: "CERTIFIED",
       notes: "Equivale a 18 botellas recicladas.",
     },
-    impact: { productionCo2e: "2.900", transportCo2e: "0.750", packagingCo2e: "0.250" },
   },
   {
     slug: "cinturon-cuero-vegetal",
@@ -584,11 +589,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "20.00",
       energyUsageKwh: "3.10",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "280.00",
       sourceType: "DECLARED",
       notes: "Alternativa libre de curtido al cromo.",
     },
-    impact: { productionCo2e: "1.550", transportCo2e: "0.350", packagingCo2e: "0.200" },
   },
   {
     slug: "bufanda-lana-merino",
@@ -607,11 +612,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "55.00",
       energyUsageKwh: "4.20",
       packagingType: "Bolsa de papel reciclado",
+      packagingWeightKg: "0.012",
       transportDistanceKm: "800.00",
       sourceType: "ESTIMATED",
       notes: "Trazabilidad de origen ovino.",
     },
-    impact: { productionCo2e: "2.300", transportCo2e: "0.700", packagingCo2e: "0.200" },
   },
 
   // EcoHogar - Hogar reutilizable / Limpieza / Alimentos (10)
@@ -632,11 +637,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "15.00",
       energyUsageKwh: "6.50",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "18000.00",
       sourceType: "ESTIMATED",
       notes: "Reemplaza cientos de botellas plásticas.",
     },
-    impact: { productionCo2e: "1.200", transportCo2e: "0.550", packagingCo2e: "0.150" },
   },
   {
     slug: "taza-ceramica-esmaltada",
@@ -655,11 +660,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "8.00",
       energyUsageKwh: "3.80",
       packagingType: "Cartón corrugado reciclado",
+      packagingWeightKg: "0.060",
       transportDistanceKm: "240.00",
       sourceType: "DECLARED",
       notes: "Producción local.",
     },
-    impact: { productionCo2e: "0.980", transportCo2e: "0.180", packagingCo2e: "0.140" },
   },
   {
     slug: "bolsas-reutilizables-algodon-x3",
@@ -678,11 +683,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "30.00",
       energyUsageKwh: "1.50",
       packagingType: "Etiqueta de papel",
+      packagingWeightKg: "0.003",
       transportDistanceKm: "200.00",
       sourceType: "CERTIFIED",
       notes: "Reemplaza bolsas plásticas de un solo uso.",
     },
-    impact: { productionCo2e: "0.600", transportCo2e: "0.150", packagingCo2e: "0.100" },
   },
   {
     slug: "wraps-cera-abeja-x3",
@@ -701,11 +706,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "6.00",
       energyUsageKwh: "0.70",
       packagingType: "Caja de cartón compostable",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "180.00",
       sourceType: "DECLARED",
       notes: "Alternativa al film plástico.",
     },
-    impact: { productionCo2e: "0.210", transportCo2e: "0.070", packagingCo2e: "0.040" },
   },
   {
     slug: "compostera-balcon-20l",
@@ -724,11 +729,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "10.00",
       energyUsageKwh: "5.50",
       packagingType: "Cartón reciclado sin plástico",
+      packagingWeightKg: "0.055",
       transportDistanceKm: "260.00",
       sourceType: "DECLARED",
       notes: "Fabricada con plástico reciclado.",
     },
-    impact: { productionCo2e: "2.900", transportCo2e: "0.600", packagingCo2e: "0.300" },
   },
   {
     slug: "cubiertos-bambu-viaje",
@@ -747,11 +752,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "3.00",
       energyUsageKwh: "0.90",
       packagingType: "Estuche de algodón reutilizable",
+      packagingWeightKg: "0.090",
       transportDistanceKm: "220.00",
       sourceType: "ESTIMATED",
       notes: "Incluye tenedor, cuchillo, cuchara y sorbete.",
     },
-    impact: { productionCo2e: "0.280", transportCo2e: "0.110", packagingCo2e: "0.060" },
   },
   {
     slug: "filtro-agua-carbon-activado",
@@ -770,11 +775,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "6.50",
       energyUsageKwh: "2.10",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "300.00",
       sourceType: "DECLARED",
       notes: "Reduce consumo de botellas plásticas.",
     },
-    impact: { productionCo2e: "0.760", transportCo2e: "0.220", packagingCo2e: "0.120" },
   },
   {
     slug: "esponja-vegetal-luffa-x2",
@@ -793,11 +798,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "4.00",
       energyUsageKwh: "0.20",
       packagingType: "Faja de papel kraft",
+      packagingWeightKg: "0.006",
       transportDistanceKm: "900.00",
       sourceType: "ESTIMATED",
       notes: "100% compostable al final de su vida útil.",
     },
-    impact: { productionCo2e: "0.080", transportCo2e: "0.080", packagingCo2e: "0.020" },
   },
   {
     slug: "panuelos-tela-reutilizables-x6",
@@ -816,11 +821,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "22.00",
       energyUsageKwh: "1.10",
       packagingType: "Caja de cartón reciclado",
+      packagingWeightKg: "0.050",
       transportDistanceKm: "200.00",
       sourceType: "DECLARED",
       notes: "Algodón lavable de larga duración.",
     },
-    impact: { productionCo2e: "0.420", transportCo2e: "0.120", packagingCo2e: "0.060" },
   },
   {
     slug: "cafe-organico-molido-500g",
@@ -839,11 +844,11 @@ const products: SeedProduct[] = [
       waterUsageLiters: "45.00",
       energyUsageKwh: "2.20",
       packagingType: "Bolsa kraft con válvula compostable",
+      packagingWeightKg: "0.018",
       transportDistanceKm: "4800.00",
       sourceType: "CERTIFIED",
       notes: "Comercio justo y cultivo orgánico.",
     },
-    impact: { productionCo2e: "1.100", transportCo2e: "0.600", packagingCo2e: "0.150" },
   },
 ];
 
@@ -898,14 +903,6 @@ async function upsertUserWithCredential(params: {
   }
 
   return prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-}
-
-function calcTotal(p: SeedProduct) {
-  const total =
-    Number(p.impact.productionCo2e) +
-    Number(p.impact.transportCo2e) +
-    Number(p.impact.packagingCo2e);
-  return total.toFixed(3);
 }
 
 async function main() {
@@ -1037,8 +1034,28 @@ async function main() {
       sourceType: "ESTIMATED" as const,
       region: "GLOBAL",
     },
+    {
+      name: "Aluminio reciclable",
+      type: "PACKAGING" as const,
+      unit: "kgCO2e/kg",
+      value: "1.500000",
+      sourceType: "ESTIMATED" as const,
+      region: "GLOBAL",
+    },
+    {
+      name: "Algodon reutilizable",
+      type: "PACKAGING" as const,
+      unit: "kgCO2e/kg",
+      value: "2.500000",
+      sourceType: "ESTIMATED" as const,
+      region: "GLOBAL",
+    },
   ];
-  for (const f of factors) await prisma.environmentalFactor.create({ data: f });
+  const activeFactors: ImpactFactorInput[] = [];
+  for (const f of factors) {
+    const created = await prisma.environmentalFactor.create({ data: f, select: { id: true } });
+    activeFactors.push({ ...f, id: created.id });
+  }
 
   // Products + inventory + environmental profile + impact calculation
   const categoryBySlug = Object.fromEntries(
@@ -1076,20 +1093,22 @@ async function main() {
         waterUsageLiters: p.profile.waterUsageLiters,
         energyUsageKwh: p.profile.energyUsageKwh,
         packagingType: p.profile.packagingType,
+        packagingWeightKg: p.profile.packagingWeightKg,
         transportDistanceKm: p.profile.transportDistanceKm,
         sourceType: p.profile.sourceType,
         notes: p.profile.notes,
       },
     });
 
+    const impact = calculateImpact(buildImpactInputs(p.profile), activeFactors);
     await prisma.impactCalculation.create({
       data: {
         productId: product.id,
-        productionCo2e: p.impact.productionCo2e,
-        transportCo2e: p.impact.transportCo2e,
-        packagingCo2e: p.impact.packagingCo2e,
-        totalCo2e: calcTotal(p),
-        formulaVersion: "v1",
+        productionCo2e: impact.productionCo2eKg,
+        transportCo2e: impact.transportCo2eKg,
+        packagingCo2e: impact.packagingCo2eKg,
+        totalCo2e: impact.totalCo2eKg,
+        formulaVersion: impact.formulaVersion,
       },
     });
   }

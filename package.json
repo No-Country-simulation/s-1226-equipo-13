@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "format": "biome format --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "db:up": "docker compose up -d db",
