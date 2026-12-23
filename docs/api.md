@@ -17,6 +17,8 @@ Documentacion viva via **OpenAPI/Swagger**. El equipo Back la completa en la Sem
 | ALL | `/api/auth/[...all]` | Better Auth |
 | GET | `/api/products` | Catalogo (busqueda, filtros, paginacion) |
 | GET/POST | `/api/cart` | Carrito persistente |
+| GET | `/api/products/[slug]/impact` | Cálculo CO₂e determinístico (producción + transporte + embalaje) sin persistir |
+| POST | `/api/products/[slug]/impact` | Recalcula y agrega una fila en `impact_calculations` (ADMIN o BRAND_MANAGER de la marca) |
 | POST | `/api/orders` | Crear orden |
 | POST | `/api/payments/webhook` | Webhook Mercado Pago (firma + verificacion) |
 | POST | `/api/ai/sustainability-advisor` | Eco-Asistente (Gemini + fallback) |

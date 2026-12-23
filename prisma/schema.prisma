@@ -239,6 +239,7 @@ model EnvironmentalProfile {
   waterUsageLiters   Decimal?         @db.Decimal(10, 2) @map("water_usage_liters")
   energyUsageKwh     Decimal?         @db.Decimal(10, 2) @map("energy_usage_kwh")
   packagingType      String?          @map("packaging_type")
+  packagingWeightKg  Decimal?         @db.Decimal(10, 3) @map("packaging_weight_kg")
   transportDistanceKm Decimal?        @db.Decimal(10, 2) @map("transport_distance_km")
   sourceType         ImpactSourceType @default(ESTIMATED) @map("source_type")
   notes              String?
