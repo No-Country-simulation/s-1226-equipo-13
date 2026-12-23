@@ -527,7 +527,7 @@ const products: SeedProduct[] = [
     },
   },
   {
-    slug: "gorra-cañamo",
+    slug: "gorra-canamo",
     name: "Gorra de cáñamo",
     description: "Gorra liviana de cáñamo con ajuste posterior metálico.",
     price: "16500.00",
