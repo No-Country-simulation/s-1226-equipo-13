@@ -4,13 +4,13 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Estado actual (2026-12-23)
 
-- Repo: `No-Country-simulation/s-1226-equipo-13`. `develop` en `2a40713`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
+- Repo: `No-Country-simulation/s-1226-equipo-13`. `develop` en `ec35fb5`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
 - Hoja de ruta: MVP 4 semanas (14/12/2026–08/01/2027).
 - Stack real: Next.js 16.5 (App Router), React 19, TS strict (sin `any`), Tailwind 4, Prisma 7 (`prisma.config.ts` + adapter-pg), Better Auth, Zod, Biome, Docker PostgreSQL 17.
 - Local: `.env` creado (ignorado), DB Docker + migraciones + seed aplicados, `npm run dev` operativo en :3000.
 - Seed: 3 marcas, 5 categorías, 6 certificaciones, 30 productos, 4 usuarios demo (password `EcoShop123!`).
 - CI: lint + typecheck + build en verde. `npm test` (12 tests de la calculadora) corre local, NO en CI.
-- PRs abiertos: #16 `fix/seed-slug-gorra-canamo` (CI verde, esperando review). Issue #10 comentado (implementado en PR #14).
+- PRs abiertos: #17 `docs/agents-memory` (este cambio). #14 (calculadora CO2e) y #16 (slug ASCII) ya mergeados. Issue #10 comentado.
 - Issues abiertos: #15 carrito, #13 página Products, #12 stock transaccional, #11 factores de emisión, #10, #8, #7.
 
 ## Implementado (verificado en código)
@@ -30,7 +30,7 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Aprendizajes y decisiones
 
-- Slugs solo ASCII (`^[a-z0-9]+(?:-[a-z0-9]+)*$`): `gorra-cañamo` rompía detalle e impacto con 400 (corregido en PR #16).
+- Slugs solo ASCII (`^[a-z0-9]+(?:-[a-z0-9]+)*$`): `gorra-cañamo` rompía detalle e impacto con 400 (corregido en PR #16, mergeado en `ec35fb5`).
 - Factor de embalaje por keywords de `packagingType` (falla 422 si no matchea, nunca estima); región: país → LATAM → GLOBAL.
 - `src/config/env.ts` valida con Zod de forma lazy y solo 3 variables; mantener lazy para no romper el build en CI.
 - Seed no renombra slugs existentes: una DB ya seedeada requiere actualizar la fila o `db:reset` (destructivo, avisar).
@@ -40,7 +40,7 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Próximos pasos sugeridos
 
-1. Obtener review y mergear PR #16; actualizar `develop` local.
+1. Mergear PR #17 (docs) y actualizar `develop` local (ya incluye PR #16).
 2. Tomar #13 (página Productos) o #15 (carrito) según asignación del equipo.
 3. Evaluar sumar `npm test` al CI (requiere acuerdo).
 4. Configurar Neon/Vercel y preparar release semanal `develop` → `main`.
