@@ -11,7 +11,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 px-5">{children}</main>
 
       <SiteFooter />
     </div>
