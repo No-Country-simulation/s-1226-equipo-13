@@ -28,14 +28,17 @@ npm install
 # 2. Variables de entorno
 cp .env.example .env        # completar valores locales
 
-# 3. Base de datos local (Postgres en Docker)
+# 3. Cliente Prisma (necesario para typecheck/build)
+npm run db:generate
+
+# 4. Base de datos local (Postgres en Docker)
 npm run db:up
 
-# 4. Prisma (cuando el equipo Back defina modelos)
+# 5. Prisma (cuando el equipo Back defina modelos)
 npm run db:migrate
 npm run db:seed
 
-# 5. Desarrollo
+# 6. Desarrollo
 npm run dev                 # http://localhost:3000
 ```
 
