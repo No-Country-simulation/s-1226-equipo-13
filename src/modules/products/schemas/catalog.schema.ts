@@ -20,6 +20,14 @@ export const catalogFiltersSchema = z
         .transform(Number)
         .pipe(z.number().int().max(10000, "The maximum page number is 10000.")),
     ),
+    perPage: z.preprocess(
+      (value) => (value === undefined ? "8" : value),
+      z
+        .string()
+        .regex(/^[1-9]\d*$/, "Per page must be a positive integer.")
+        .transform(Number)
+        .pipe(z.number().int().min(1).max(24, "The maximum per page is 24.")),
+    ),
     q: z.string().trim().min(1).max(100).optional(),
     category: z.string().regex(validSlug, "Category must be a valid slug.").optional(),
     brand: z.string().regex(validSlug, "Brand must be a valid slug.").optional(),
