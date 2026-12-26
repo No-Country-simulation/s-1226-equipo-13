@@ -45,6 +45,13 @@ enum ImpactSourceType {
   ESTIMATED
 }
 
+enum ReservationStatus {
+  ACTIVE
+  CONFIRMED
+  RELEASED
+  EXPIRED
+}
+
 model User {
   id            String        @id @default(cuid())
   name          String
@@ -61,6 +68,7 @@ model User {
   carts         Cart[]
   orders        Order[]
   userImpact    UserImpact?
+  stockReservations StockReservation[]
 
   @@map("users")
 }
@@ -211,6 +219,7 @@ model Product {
   impactCalculations  ImpactCalculation[]
   cartItems           CartItem[]
   orderItems          OrderItem[]
+  stockReservationItems StockReservationItem[]
 
   @@index([brandId])
   @@index([categoryId])
@@ -228,6 +237,37 @@ model Inventory {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("inventory")
+}
+
+model StockReservation {
+  id        String            @id @default(cuid())
+  userId    String            @map("user_id")
+  status    ReservationStatus @default(ACTIVE)
+  expiresAt DateTime          @map("expires_at")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  user  User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items StockReservationItem[]
+
+  @@index([userId])
+  @@index([status, expiresAt])
+  @@map("stock_reservations")
+}
+
+model StockReservationItem {
+  id            String   @id @default(cuid())
+  reservationId String   @map("reservation_id")
+  productId     String   @map("product_id")
+  quantity      Int
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  reservation StockReservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([reservationId, productId])
+  @@index([productId])
+  @@map("stock_reservation_items")
 }
 
 model EnvironmentalProfile {
