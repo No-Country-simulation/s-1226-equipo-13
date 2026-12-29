@@ -84,7 +84,7 @@ function buildProductOrder(sort: CatalogFilters["sort"]): Prisma.ProductOrderByW
 export async function findProducts(filters: CatalogFilters) {
   const prisma = getPrisma();
   const where = buildProductWhere(filters);
-  const perPage = filters.perPage;
+  const perPage = 12;
 
   const [total, products] = await Promise.all([
     prisma.product.count({ where }),

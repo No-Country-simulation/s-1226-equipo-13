@@ -5,7 +5,6 @@ import { ProductsPagination } from "./ProductsPagination";
 
 type AllProductsProps = {
   page?: number;
-  perPage?: number;
   category?: string;
   basePath?: string;
   searchParams?: Record<string, string | undefined>;
@@ -13,14 +12,12 @@ type AllProductsProps = {
 
 export default async function AllProducts({
   page = 1,
-  perPage = 8,
   category,
-  basePath = "/products",
+  basePath = "/productos",
   searchParams = {},
 }: AllProductsProps) {
   const result = await getProductList({
     page,
-    perPage,
     sort: "recent",
     ...(category ? { category } : {}),
   });

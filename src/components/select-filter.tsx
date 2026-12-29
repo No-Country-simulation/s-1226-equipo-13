@@ -1,7 +1,7 @@
 "use client";
 
-import { cn } from "cn";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export type SelectFilterOption = {
   label: string;

@@ -1,7 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { getProductList } from "@/modules/products";
 
 import { CarbonFootprintBadge } from "./CarbonFootprintBadge";
@@ -26,8 +25,8 @@ export function CardProduct({ product }: CardProductProps) {
             height={700}
             src={product.imageUrl}
             alt={product.name}
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="h-52 w-full object-cover"
-            loading="eager"
           />
         ) : (
           <div className="flex h-52 w-full items-center justify-center bg-black/5 text-sm text-black/40">
@@ -46,21 +45,18 @@ export function CardProduct({ product }: CardProductProps) {
         <p className="text-xs font-medium uppercase tracking-wide text-black/50">
           {product.brand.name}
         </p>
-        <h3 className="mt-1 font-semibold text-black/85">{product.name}</h3>
+        <h2 className="mt-1 font-semibold text-black/85">{product.name}</h2>
         <p className="mt-1 line-clamp-2 text-sm text-black/70">{product.description}</p>
 
         <p className="mt-3 font-semibold text-green-800">
           ${product.price} {product.currency}
         </p>
 
-        <div className="mt-4 flex justify-end w-full gap-2">
-          <Link
-            href={`/productos/${product.slug}`}
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-          >
+        <div className="mt-4 flex w-full justify-end gap-2">
+          <Button variant="outline" size="lg" type="button" disabled title="Detalle próximamente">
             Ver detalles
-          </Link>
-          <Button size="lg" type="button">
+          </Button>
+          <Button size="lg" type="button" disabled title="Carrito próximamente">
             Comprar
           </Button>
         </div>

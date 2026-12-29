@@ -26,7 +26,7 @@ const impactConfig: Record<CarbonImpactLevel, { label: string; className: string
 };
 
 export function getCarbonImpactLevel(totalCo2eKg: number): CarbonImpactLevel {
-  if (totalCo2eKg < 0.5) return "low";
+  if (totalCo2eKg <= 0.5) return "low";
   if (totalCo2eKg <= 2) return "medium";
   return "high";
 }

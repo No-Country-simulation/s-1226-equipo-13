@@ -60,6 +60,7 @@ export function ProductsPagination({
           <PaginationPrevious
             href={buildHref(basePath, searchParams, previousPage)}
             aria-disabled={currentPage === 1}
+            tabIndex={currentPage === 1 ? -1 : undefined}
             className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
             text="Anterior"
           />
@@ -92,6 +93,7 @@ export function ProductsPagination({
           <PaginationNext
             href={buildHref(basePath, searchParams, nextPage)}
             aria-disabled={currentPage === totalPages}
+            tabIndex={currentPage === totalPages ? -1 : undefined}
             className={currentPage === totalPages ? "pointer-events-none opacity-50" : undefined}
             text="Siguiente"
           />

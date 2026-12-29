@@ -1,47 +1,24 @@
-import { TabsContent } from "@/components/ui/tabs";
 import AllProducts from "./AllProducts";
 import { CategoryFilter, type CategoryOption } from "./CategoryFilter";
-import { ProductsTabs } from "./ProductsTabs";
 
 type MainProductsProps = {
   currentPage: number;
-  activeTab: string;
   selectedCategory?: string;
   categories: CategoryOption[];
 };
 
-export function MainProducts({
-  currentPage,
-  activeTab,
-  selectedCategory,
-  categories,
-}: MainProductsProps) {
-  const tab = ["all", "tshirt", "pole"].includes(activeTab) ? activeTab : "all";
-
+export function MainProducts({ currentPage, selectedCategory, categories }: MainProductsProps) {
   return (
-    <ProductsTabs
-      activeTab={tab}
-      filters={<CategoryFilter categories={categories} value={selectedCategory ?? ""} />}
-    >
-      <TabsContent value="all">
-        <AllProducts
-          page={currentPage}
-          perPage={8}
-          category={selectedCategory}
-          basePath="/productos"
-          searchParams={{ tab: "all", ...(selectedCategory ? { category: selectedCategory } : {}) }}
-        />
-      </TabsContent>
-      <TabsContent value="tshirt">
-        {/* Cuando exista la categoría, reutilizá AllProducts:
-            <AllProducts page={currentPage} perPage={8} category="camisetas" basePath="/products" searchParams={{ tab: "tshirt", ...(selectedCategory ? { category: selectedCategory } : {}) }} /> */}
-        <p className="text-black/70">Próximamente.</p>
-      </TabsContent>
-      <TabsContent value="pole">
-        {/* Cuando exista la categoría, reutilizá AllProducts:
-            <AllProducts page={currentPage} perPage={8} category="polos" basePath="/products" searchParams={{ tab: "pole", ...(selectedCategory ? { category: selectedCategory } : {}) }} /> */}
-        <p className="text-black/70">Próximamente.</p>
-      </TabsContent>
-    </ProductsTabs>
+    <div>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <CategoryFilter categories={categories} value={selectedCategory ?? ""} />
+      </div>
+      <AllProducts
+        page={currentPage}
+        category={selectedCategory}
+        basePath="/productos"
+        searchParams={selectedCategory ? { category: selectedCategory } : {}}
+      />
+    </div>
   );
 }
