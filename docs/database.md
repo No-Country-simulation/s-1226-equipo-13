@@ -17,6 +17,7 @@
 - `select` explicito en consultas Prisma (evitar over-fetching).
 - Indices en columnas de filtro/orden (categoria, marca, CO2e, estado de orden).
 - Snapshots ambientales y de precio inmutables en `order_items`.
+- `environmental_profiles.packaging_weight_kg` (kg) es la masa de embalaje de la calculadora CO₂e; si falta, el cálculo falla (422) en lugar de asumir un valor.
 - Ramas de base de datos (Neon branching) para pruebas de QA sin tocar produccion.
 
 ## Local
