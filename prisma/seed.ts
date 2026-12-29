@@ -881,7 +881,8 @@ async function upsertUserWithCredential(params: {
     });
   }
 
-  const accountId = "credential";
+  // Better Auth matches the credential account by `accountId === user.id` on email sign-in.
+  const accountId = user.id;
   const existingAccount = await prisma.account.findFirst({
     where: { userId: user.id, providerId: "credential" },
   });
