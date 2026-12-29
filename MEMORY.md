@@ -4,30 +4,30 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Estado actual (2026-12-29)
 
-- Repo: `No-Country-simulation/s-1226-equipo-13`. `develop` en `72cfd84`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
-- Hoja de ruta: MVP 4 semanas (14/12/2026–08/01/2027). Inicio de Semana 3 con pendientes de S1/S2 (front catálogo/ficha, carrito, stock).
+- Repo: `No-Country-simulation/s-1226-equipo-13`. `develop` en `e06aa57`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
+- Hoja de ruta: MVP 4 semanas (14/12/2026–08/01/2027). Inicio de Semana 3 con pendientes de S1/S2 (ficha, carrito, stock).
 - Stack real: Next.js 16.5 (App Router), React 19, TS strict (sin `any`), Tailwind 4, Prisma 7 (`prisma.config.ts` + adapter-pg), Better Auth, Zod, Biome, Docker PostgreSQL 17.
 - Local: `.env` creado (ignorado), DB Docker + migraciones + seed aplicados, `npm run dev` operativo en :3000.
 - Seed: 3 marcas, 5 categorías, 6 certificaciones, 30 productos, 4 usuarios demo (password `EcoShop123!`); login demo corregido (`accountId = user.id`).
 - CI: lint + typecheck + build en verde. `npm test` (23 tests) corre local, NO en CI.
-- PRs mergeados recientes: #17 (AGENTS/MEMORY), #18 (opencode + skills), #21 (CRUD factores + fix seed); #14/#16 antes.
-- PRs abiertos: #19 (`feature-products` → main, desactualizado), #20 (`refactor-landingPage` → develop), #22 (`app/productos` → develop, conflictos). Rama activa: `feat/reserva-validacion-inventario` (#12).
-- Issues abiertos: #15 carrito, #13 página Products, #12 stock, #11 factores (implementado en #21, pendiente cerrar), #7 seed (implementado, pendiente cerrar).
+- PRs mergeados recientes: #17 (AGENTS/MEMORY), #18 (opencode + skills), #19 (catálogo `/productos`), #21 (CRUD factores + fix seed); #14/#16 antes.
+- PRs abiertos: #20 (`refactor-landingPage` → develop), #23 (docs, este cambio), #24 (inventario transaccional, Alexis); #22 cerrado.
+- Issues abiertos: #15 carrito, #13 página Products (implementada en #19, cerrar), #12 stock (PR #24), #11 factores y #7 seed (implementados, cerrar).
 
 ## Implementado (verificado en código)
 
 - Prisma: 20 tablas + 2 migraciones (`20261217000512_init`, `20261221120000_add_packaging_weight_to_environmental_profiles`).
 - Auth: Better Auth en `/api/auth/[...all]`; roles `CUSTOMER`, `BRAND_MANAGER`, `ADMIN`; `getServerUser()`.
 - Catálogo público: `GET /api/products` (q, filtros, sort, 12/pág, 30 productos) y `GET /api/products/[slug]`.
-- Front: solo Home + layout/header/footer (PR #6); `/productos`, `/producto/[slug]`, `/comparador` y `/carrito` dan 404.
+- Front: Home + layout/header/footer + `/productos` (filtro por categoría y paginación de 12, shadcn/Base UI); botones de detalle/carrito deshabilitados.
 - Sustainability: calculadora determinística (BigInt, fórmula `v1` = producción + transporte + embalaje); niveles `LOW` ≤0.500, `MEDIUM` ≤2.000, `HIGH` >2.000 kg CO2e/unidad; `GET` público y `POST` protegido `/api/products/[slug]/impact`; CRUD ADMIN `/api/environmental-factors` (PR #14/#21).
 - Tooling: `opencode.json` con MCP chrome-devtools/context7 y skills en `.agents/skills/` (requiere reiniciar OpenCode).
 - Seed idempotente por upsert de `slug`; impactos generados por el motor.
 
 ## Planificado / no implementado
 
-- Front: `/productos`, `/producto/[slug]`, comparador (3), carrito con impacto acumulado, paneles `/marca`, `/admin`, `/cuenta`, login/registro UI, widget IA.
-- Back: carrito persistente (#15), stock transaccional (#12), endpoints de comparación, órdenes/checkout, Mercado Pago Sandbox + webhook idempotente, Eco-Asistente IA con fallback, export/eliminar cuenta.
+- Front: búsqueda/filtros (marca/precio/orden) en `/productos`, `/producto/[slug]`, comparador (3), carrito con impacto acumulado, paneles `/marca`, `/admin`, `/cuenta`, login/registro UI, widget IA.
+- Back: carrito persistente (#15), stock transaccional (#12/#24), endpoints de comparación, órdenes/checkout, Mercado Pago Sandbox + webhook idempotente, Eco-Asistente IA con fallback, export/eliminar cuenta.
 - Módulos vacíos: `users`, `brands`, `inventory`, `cart`, `orders`, `payments`, `ai-advisor`.
 - Entrega/hardening: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, WCAG 2.2 AA / Lighthouse ≥90, rate limiting, CSP/HSTS, `src/proxy.ts`, tests en CI.
 
@@ -41,10 +41,11 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 - `enforce_admins=true`: el autor de un PR no puede auto-aprobar; requiere review de otro miembro.
 - Los bloques `nextjs-agent-rules`/`nextjs-agent-upgrade` al inicio de `AGENTS.md` los gestiona `next dev`: no borrarlos.
 - CI no tiene `workflow_dispatch`: cerrar/reabrir un PR dispara CI sobre el mismo head sin cambiar commits (usado en #17).
+- Catálogo con 12 fijos por página (sin `perPage` en API); shadcn/Base UI inicializado en #19 (acordado) y `cn` local en `src/lib/utils.ts`.
 
 ## Próximos pasos sugeridos
 
-1. Resolver catálogo: elegir/rehacer #19/#22 y sumar ficha `/producto/[slug]` + shell mobile.
-2. Completar #15 carrito y #12 stock; luego comparador (3 productos).
+1. Completar front: búsqueda/filtros en `/productos`, ficha `/producto/[slug]` con impacto y links desde cards; luego carrito (#15) y comparador.
+2. Cerrar #24 (stock) y resolver #20 (landing).
 3. Semana 3: órdenes/checkout Mercado Pago, paneles B2B/Admin e IA.
 4. Docs/entrega: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, QA E2E; evaluar `npm test` en CI.

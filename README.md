@@ -8,7 +8,7 @@ consumidores, midiendo y visualizando el impacto ambiental de cada producto y co
 ## Stack
 
 - **Next.js 16** (App Router) + **React 19** + **TypeScript** (strict)
-- **Tailwind CSS 4** + `lucide-react` + `class-variance-authority`/`clsx`/`tailwind-merge` (shadcn/ui aun no inicializado)
+- **Tailwind CSS 4** + shadcn/ui (Base UI) + `lucide-react` + `class-variance-authority`/`clsx`/`tailwind-merge`
 - **PostgreSQL** (Neon en prod / Docker local) + **Prisma 7**
 - **Better Auth**, **Zod**, **Mercado Pago Checkout Pro (Sandbox)**
 - **Google Gemini / Groq** (IA con fallback)
@@ -17,12 +17,14 @@ consumidores, midiendo y visualizando el impacto ambiental de cada producto y co
 ## Estado actual
 
 Implementado: API de Better Auth con roles, catalogo publico (`GET /api/products` y
-`GET /api/products/[slug]`), calculadora CO2e + endpoints de impacto, CRUD ADMIN de
-factores de emision, y Home + layout/header/footer.
+`GET /api/products/[slug]`), pagina `/productos` (filtro por categoria y paginacion de 12),
+calculadora CO2e + endpoints de impacto, CRUD ADMIN de factores de emision, y Home +
+layout/header/footer.
 
-Pendiente: paginas `/productos` y `/producto/[slug]`, carrito persistente, comparador,
-checkout con Mercado Pago Sandbox, paneles `/marca` y `/admin`, dashboard `/cuenta` y
-Eco-Asistente IA. Ver `MEMORY.md` y `docs/plan-maestro.md`.
+Pendiente: ficha `/producto/[slug]`, busqueda y filtros de marca/precio/orden en el
+catalogo, carrito persistente, comparador, checkout con Mercado Pago Sandbox, paneles
+`/marca` y `/admin`, dashboard `/cuenta` y Eco-Asistente IA. Ver `MEMORY.md` y
+`docs/plan-maestro.md`.
 
 ## Requisitos
 

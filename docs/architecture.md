@@ -20,7 +20,8 @@ Cada modulo encapsula: `schemas/` (Zod), `services/` (logica de negocio),
 
 Estado actual: implementados `auth` (Better Auth + roles), `products` (catalogo publico)
 y `sustainability` (calculadora CO2e + factores de emision). El resto son scaffolds
-vacios. El front solo tiene Home + layout/header/footer.
+vacios. El front tiene Home + `/productos` (catalogo con filtro y paginacion) +
+layout/header/footer.
 
 ## Motor de impacto ambiental
 
