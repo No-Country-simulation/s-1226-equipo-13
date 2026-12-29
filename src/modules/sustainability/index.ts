@@ -1,4 +1,15 @@
 export {
+  type CreateFactorInput,
+  createFactorSchema,
+  type EnvironmentalFactor,
+  environmentalFactorSchema,
+  type FactorFilters,
+  factorFiltersSchema,
+  factorIdSchema,
+  type UpdateFactorInput,
+  updateFactorSchema,
+} from "./schemas/factor.schema";
+export {
   type ImpactBreakdown,
   type ImpactCalculationResult,
   type ImpactFactorInput,
@@ -17,6 +28,16 @@ export {
   type ProductImpact,
   productImpactSchema,
 } from "./schemas/impact.schema";
+export {
+  createFactor,
+  FactorConflictError,
+  FactorForbiddenError,
+  FactorNotFoundError,
+  getFactor,
+  listFactors,
+  requireFactorAdmin,
+  updateFactor,
+} from "./services/factor.service";
 export {
   getProductImpact,
   ImpactForbiddenError,
