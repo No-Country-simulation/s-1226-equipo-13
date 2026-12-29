@@ -18,6 +18,10 @@ reducir complejidad operativa y permitir trabajo paralelo por dominios.
 Cada modulo encapsula: `schemas/` (Zod), `services/` (logica de negocio),
 `repositories/` (acceso Prisma) e `index.ts` (API publica del modulo).
 
+Estado actual: implementados `auth` (Better Auth + roles), `products` (catalogo publico)
+y `sustainability` (calculadora CO2e + factores de emision). El resto son scaffolds
+vacios. El front solo tiene Home + layout/header/footer.
+
 ## Motor de impacto ambiental
 
 ```
@@ -25,12 +29,14 @@ CO2e total (kg) = Emisiones Produccion + Emisiones Transporte + Emisiones Embala
 ```
 
 Factores configurables y trazables (Declarado / Respaldado / Estimado). Al confirmar una
-compra, `order_items` guarda un snapshot inmutable de precio e indicadores ambientales.
+compra, `order_items` guarda un snapshot inmutable de precio e indicadores ambientales
+(flujo de compra pendiente).
 
 ## IA (Eco-Asistente)
 
 `POST /api/ai/sustainability-advisor` -> Gemini (free tier) con cache y **fallback
 deterministico** (consultas SQL ordenadas por menor CO2e) ante limite de cuota.
+Pendiente de implementacion.
 
 ## Docker
 
