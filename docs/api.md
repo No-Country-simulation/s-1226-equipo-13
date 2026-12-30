@@ -23,6 +23,11 @@ Documentacion viva via **OpenAPI/Swagger** (pendiente de publicar `openapi.yaml`
 | POST | `/api/environmental-factors` | Crea un factor de emisión (ADMIN) |
 | GET | `/api/environmental-factors/[id]` | Detalle de un factor de emisión (ADMIN) |
 | PATCH | `/api/environmental-factors/[id]` | Actualización parcial de un factor; baja lógica con `isActive: false` (ADMIN) |
+| POST | `/api/inventory/validate` | Valida stock disponible en tiempo real (público) |
+| POST | `/api/inventory/reservations` | Crea una reserva de stock atómica y todo-o-nada (sesión requerida) |
+| GET | `/api/inventory/reservations/[id]` | Consulta una reserva (dueño o ADMIN) |
+| POST | `/api/inventory/reservations/[id]/release` | Libera una reserva activa (dueño o ADMIN) |
+| POST | `/api/inventory/reservations/[id]/confirm` | Confirma la reserva y descuenta stock (ADMIN) |
 
 ## Endpoints planificados
 
@@ -51,3 +56,20 @@ Reglas de validación y errores:
 - Duplicado (mismo `type`, `region` y `name` sin distinguir mayúsculas) responde `409`. La unicidad se verifica a nivel aplicacion antes de escribir (no hay indice unico en la base), por lo que dos altas concurrentes con la misma identidad podrian duplicarse.
 - Payload o filtros invalidos responden `400` con `{ error, details }`, donde `details` es el resultado de `flatten()` de Zod (`fieldErrors` y `formErrors`).
 - Cambiar o desactivar un factor no recalcula los `impact_calculations` ya persistidos (son snapshots); recalcular sigue siendo explícito vía `POST /api/products/[slug]/impact`.
+
+## Reserva y validación de inventario
+
+- `POST /api/inventory/validate` (público): body `{ items: [{ productId, quantity }] }`. Responde `200` con `{ data: { available: true, items: [{ productId, requested, available, sufficient }] } }`; si algún ítem no alcanza responde `409` con `{ error: "Insufficient stock.", details: { items: [{ productId, requested, available }] } }`.
+- `POST /api/inventory/reservations` (sesión requerida, cualquier rol): reserva atómica todo-o-nada. Responde `201` con `{ data: Reservation }`; `409` por stock insuficiente. La reserva vence a los 15 minutos.
+- `GET /api/inventory/reservations/[id]` (dueño o `ADMIN`): devuelve `200` con `{ data: Reservation }`; `403` si no es dueño ni `ADMIN`; `404` si no existe.
+- `POST /api/inventory/reservations/[id]/release` (dueño o `ADMIN`): libera el stock reservado y responde `200` con `{ data: Reservation }`; es idempotente si ya está `RELEASED` o `EXPIRED`; `409` si está `CONFIRMED`.
+- `POST /api/inventory/reservations/[id]/confirm` (`ADMIN`): confirma la reserva para pago aprobado y descuenta `quantity` y `reserved` en una transacción; es idempotente si ya está `CONFIRMED`; `409` si está `RELEASED` o `EXPIRED`.
+
+Reglas de validación y errores:
+
+- `items`: 1 a 50 entradas con `productId` único (1 a 64 caracteres) y `quantity` entero positivo hasta 1,000,000.
+- Disponible = `max(0, quantity - reserved)`; producto inexistente, inactivo, marca inactiva o sin inventario equivale a disponible `0`.
+- Estados de reserva: `ACTIVE | CONFIRMED | RELEASED | EXPIRED`. Las reservas `ACTIVE` vencidas se liberan de forma perezosa al inicio de cada operación de inventario.
+- `Reservation`: `{ id, userId, status, expiresAt, createdAt, items: [{ productId, quantity }] }` (fechas ISO 8601).
+- Las actualizaciones de stock usan SQL condicional atómico dentro de transacciones y ordenan los `productId` para evitar sobreventa y deadlocks en solicitudes concurrentes.
+- Payload inválido o JSON inválido responden `400` (`{ error, details }` para validación Zod); sin sesión en rutas protegidas `401`; rol insuficiente `403`.
