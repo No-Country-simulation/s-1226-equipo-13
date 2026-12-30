@@ -28,12 +28,18 @@ Documentacion viva via **OpenAPI/Swagger** (pendiente de publicar `openapi.yaml`
 | GET | `/api/inventory/reservations/[id]` | Consulta una reserva (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/release` | Libera una reserva activa (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/confirm` | Confirma la reserva y descuenta stock (ADMIN) |
+| GET | `/api/cart` | Carrito persistente del usuario autenticado |
+| DELETE | `/api/cart` | Vacía el carrito del usuario autenticado |
+| POST | `/api/cart/items` | Agrega o incrementa un producto (201, sesión requerida) |
+| PATCH | `/api/cart/items/[productId]` | Actualiza la cantidad de un ítem (sesión requerida) |
+| DELETE | `/api/cart/items/[productId]` | Elimina un ítem del carrito (sesión requerida) |
+| POST | `/api/cart/sync` | Sincroniza/fusiona el carrito de invitado con idempotencia |
+| POST | `/api/cart/preview` | Valida y calcula un carrito de invitado contra el catálogo (público) |
 
 ## Endpoints planificados
 
 | Metodo | Ruta | Descripcion |
 | --- | --- | --- |
-| GET/POST | `/api/cart` | Carrito persistente |
 | POST | `/api/orders` | Crear orden |
 | POST | `/api/payments/webhook` | Webhook Mercado Pago (firma + verificacion) |
 | POST | `/api/ai/sustainability-advisor` | Eco-Asistente (Gemini + fallback) |
@@ -73,3 +79,11 @@ Reglas de validación y errores:
 - `Reservation`: `{ id, userId, status, expiresAt, createdAt, items: [{ productId, quantity }] }` (fechas ISO 8601).
 - Las actualizaciones de stock usan SQL condicional atómico dentro de transacciones y ordenan los `productId` para evitar sobreventa y deadlocks en solicitudes concurrentes.
 - Payload inválido o JSON inválido responden `400` (`{ error, details }` para validación Zod); sin sesión en rutas protegidas `401`; rol insuficiente `403`.
+
+## Carrito persistente y sincronización
+
+- Invitado: `localStorage` versionado (`ecoshop:guest-cart`), sin confiar en precios ni totales locales; `POST /api/cart/preview` recalcula precios, subtotales, stock disponible e impacto CO₂e desde el catálogo.
+- Autenticado: `carts` y `cart_items` en PostgreSQL, protegidos por sesión (`401` sin sesión). Todas las mutaciones usan transacciones serializables con reintento ante conflictos `P2034`/`P2002`.
+- `POST /api/cart/sync`: body `{ operationId: UUID, items: [{ productId, quantity }] }`. Fusiona cantidades con el carrito persistente del usuario y registra `cart_sync_operations` (`@@unique([userId, operationId])`) para idempotencia: reenviar el mismo `operationId` devuelve el estado actual sin duplicar. El cliente conserva el carrito local hasta recibir `200`.
+- Validación de stock todo-o-nada: disponible = `max(0, quantity - reserved)`; si algún ítem excede el stock responde `409` con `{ error: "Insufficient stock.", code: "INSUFFICIENT_STOCK", details: { items: [{ productId, requested, available }] } }` sin escribir cambios. Crear o modificar el carrito **no descuenta stock**; el descuento ocurre al confirmar una compra/reserva.
+- `CartResponse`: `{ items, totalItems, totalSubtotal, currency, totalCo2eKg }`; cada ítem incluye `unitPrice`, `lineSubtotal`, `availableStock`, `sellable`, `co2ePerUnitKg` y `lineCo2eKg`. Los importes usan aritmética entera (BigInt) y no punto flotante.
