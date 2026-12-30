@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import type { getProductList } from "@/modules/products";
 
+import { AddToCartButton } from "./AddToCartButton";
 import { CarbonFootprintBadge } from "./CarbonFootprintBadge";
 
 type ProductListItem = Awaited<ReturnType<typeof getProductList>>["data"][number];
@@ -56,9 +57,7 @@ export function CardProduct({ product }: CardProductProps) {
           <Button variant="outline" size="lg" type="button" disabled title="Detalle próximamente">
             Ver detalles
           </Button>
-          <Button size="lg" type="button" disabled title="Carrito próximamente">
-            Comprar
-          </Button>
+          <AddToCartButton productId={product.id} productName={product.name} />
         </div>
       </div>
     </li>

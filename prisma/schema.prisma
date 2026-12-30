@@ -66,6 +66,7 @@ model User {
   accounts      Account[]
   brandMembers  BrandMember[]
   carts         Cart[]
+  cartSyncOperations CartSyncOperation[]
   orders        Order[]
   userImpact    UserImpact?
   stockReservations StockReservation[]
@@ -349,6 +350,19 @@ model CartItem {
   @@unique([cartId, productId])
   @@index([productId])
   @@map("cart_items")
+}
+
+model CartSyncOperation {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  operationId String   @map("operation_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, operationId])
+  @@index([userId, createdAt])
+  @@map("cart_sync_operations")
 }
 
 model Order {

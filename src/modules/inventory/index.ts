@@ -1,3 +1,4 @@
+export { findStockSnapshots } from "./repositories/inventory.repository";
 export type {
   InventoryItemInput,
   InventoryRequest,
@@ -33,3 +34,9 @@ export {
   requireInventoryAdmin,
   validateStock,
 } from "./services/inventory.service";
+export {
+  evaluateStockAvailability,
+  findInsufficientItems,
+  type StockRequestItem,
+  type StockSnapshot,
+} from "./services/stock-availability.service";
