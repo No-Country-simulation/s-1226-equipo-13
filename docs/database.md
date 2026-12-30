@@ -2,16 +2,19 @@
 
 - **Motor:** PostgreSQL (Neon en prod, `postgres:17-alpine` en local).
 - **ORM:** Prisma 7 con `@prisma/adapter-pg`.
-- **Schema:** `prisma/schema.prisma` (stub). El equipo Back define los modelos en Semana 1.
-- **Migraciones:** `prisma/migrations/` (`npm run db:migrate`).
-- **Seed:** `prisma/seed.ts` (`npm run db:seed`) reproducible.
+- **Schema:** `prisma/schema.prisma` (22 modelos; migraciones en `prisma/migrations/`).
+- **Migraciones:** `prisma/migrations/` (`npm run db:migrate`; `npx prisma migrate deploy` en CI/prod).
+- **Seed:** `prisma/seed.ts` (`npm run db:seed`) idempotente por upsert de `slug`.
 
-## Entidades previstas
+## Entidades actuales
 
-`users`, `brands`, `brand_members`, `categories`, `products`, `inventory`,
-`stock_reservations`, `stock_reservation_items`,
-`environmental_profiles`, `environmental_factors`, `certifications`,
-`impact_calculations`, `carts`, `orders`, `order_items`, `payments`, `user_impact`.
+Better Auth: `users`, `sessions`, `accounts`, `verifications`.
+
+Negocio: `brands`, `brand_members`, `categories`, `certifications`,
+`brand_certifications`, `products`, `inventory`, `stock_reservations`,
+`stock_reservation_items`, `environmental_profiles`, `environmental_factors`,
+`impact_calculations`, `carts`, `cart_items`, `orders`, `order_items`,
+`payments`, `user_impact`.
 
 ## Convenciones
 
@@ -21,6 +24,15 @@
 - `inventory.quantity` es stock físico e `inventory.reserved` acumula holds `ACTIVE` de `stock_reservations`; confirmar una reserva descuenta ambos; liberar o expirar solo libera `reserved`.
 - `environmental_profiles.packaging_weight_kg` (kg) es la masa de embalaje de la calculadora CO₂e; si falta, el cálculo falla (422) en lugar de asumir un valor.
 - Ramas de base de datos (Neon branching) para pruebas de QA sin tocar produccion.
+
+## Seed
+
+Genera 3 marcas, 5 categorías, 6 certificaciones, 30 productos y 4 usuarios demo
+(password `EcoShop123!`), y calcula los impactos con el motor ambiental. Los slugs son
+ASCII y el seed no renombra filas existentes: si cambia un slug, actualizar la fila o
+recrear la base local con aviso previo.
+
+Las cuentas demo usan `accountId = user.id` para que Better Auth pueda iniciar sesión.
 
 ## Local
 

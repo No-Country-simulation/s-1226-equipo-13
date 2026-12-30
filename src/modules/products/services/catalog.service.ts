@@ -1,3 +1,4 @@
+import { findCategories } from "../repositories/category.repository";
 import { findActiveProductBySlug, findProducts } from "../repositories/product.repository";
 import type { CatalogFilters } from "../schemas/catalog.schema";
 
@@ -74,4 +75,8 @@ export async function getProductList(filters: CatalogFilters) {
 export async function getProductBySlug(slug: string) {
   const product = await findActiveProductBySlug(slug);
   return product ? serializeProduct(product) : null;
+}
+
+export async function getCategories() {
+  return findCategories();
 }

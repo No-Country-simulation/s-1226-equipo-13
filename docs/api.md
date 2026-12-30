@@ -1,6 +1,6 @@
 # API
 
-Documentacion viva via **OpenAPI/Swagger**. El equipo Back la completa en la Semana 4.
+Documentacion viva via **OpenAPI/Swagger** (pendiente de publicar `openapi.yaml` en Semana 4).
 
 ## Convenciones
 
@@ -10,13 +10,13 @@ Documentacion viva via **OpenAPI/Swagger**. El equipo Back la completa en la Sem
 - Respuestas de error homogeneas (status + `{ error }`).
 - Nunca confiar en totales/precios del cliente: recalcular en servidor.
 
-## Endpoints previstos
+## Endpoints implementados
 
 | Metodo | Ruta | Descripcion |
 | --- | --- | --- |
-| ALL | `/api/auth/[...all]` | Better Auth |
-| GET | `/api/products` | Catalogo (busqueda, filtros, paginacion) |
-| GET/POST | `/api/cart` | Carrito persistente |
+| ALL | `/api/auth/[...all]` | Better Auth (login, registro, logout, sesion) |
+| GET | `/api/products` | Catalogo publico: `q`, `category`, `brand`, `minPrice`, `maxPrice`, `sort`, `page` (12/pag) |
+| GET | `/api/products/[slug]` | Detalle publico de producto por slug |
 | GET | `/api/products/[slug]/impact` | Cálculo CO₂e determinístico (producción + transporte + embalaje) sin persistir |
 | POST | `/api/products/[slug]/impact` | Recalcula y agrega una fila en `impact_calculations` (ADMIN o BRAND_MANAGER de la marca) |
 | GET | `/api/environmental-factors` | Lista factores de emisión con filtros `type`, `isActive`, `region` (ADMIN) |
@@ -28,11 +28,17 @@ Documentacion viva via **OpenAPI/Swagger**. El equipo Back la completa en la Sem
 | GET | `/api/inventory/reservations/[id]` | Consulta una reserva (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/release` | Libera una reserva activa (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/confirm` | Confirma la reserva y descuenta stock (ADMIN) |
+
+## Endpoints planificados
+
+| Metodo | Ruta | Descripcion |
+| --- | --- | --- |
+| GET/POST | `/api/cart` | Carrito persistente |
 | POST | `/api/orders` | Crear orden |
 | POST | `/api/payments/webhook` | Webhook Mercado Pago (firma + verificacion) |
 | POST | `/api/ai/sustainability-advisor` | Eco-Asistente (Gemini + fallback) |
 
-> Pendiente: definir contratos Zod y publicar `openapi.yaml`.
+> Pendiente: definir contratos Zod de los endpoints planificados y publicar `openapi.yaml`.
 
 ## Gestión de factores de emisión
 
