@@ -4,7 +4,7 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Estado actual (2026-12-30)
 
-- Repo: `No-Country-simulation/s-1226-equipo-13`. Rama de trabajo `feat/carrito_persistente` (commits locales, PR pendiente); `develop` en `e06aa57`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
+- Repo: `No-Country-simulation/s-1226-equipo-13`. Rama `feat/carrito_persistente` pusheada a `origin` (PR pendiente); `develop` en `e06aa57`; `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
 - Hoja de ruta: MVP 4 semanas (14/12/2026–08/01/2027), Semana 3 en curso.
 - Stack real: Next.js 16.5 (App Router), React 19, TS strict (sin `any`), Tailwind 4, Prisma 7 (`prisma.config.ts` + adapter-pg), Better Auth (server + cliente React), Zod, Biome, Docker PostgreSQL 17.
 - Local: `.env` (ignorado), DB Docker + migraciones + seed aplicados, `npm run db:seed` re-ejecutado para refrescar hashes demo (`EcoShop123!`).
