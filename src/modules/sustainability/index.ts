@@ -1,3 +1,11 @@
+export type {
+  BrandEnvironmentalProfile,
+  ReplaceBrandProfileInput,
+} from "./schemas/brand-profile.schema";
+export {
+  brandEnvironmentalProfileSchema,
+  replaceBrandProfileSchema,
+} from "./schemas/brand-profile.schema";
 export {
   type CreateFactorInput,
   createFactorSchema,
@@ -28,6 +36,13 @@ export {
   type ProductImpact,
   productImpactSchema,
 } from "./schemas/impact.schema";
+export {
+  BrandProfileNotFoundError,
+  getBrandProductProfile,
+  ProfileSourceTypeForbiddenError,
+  replaceBrandProductProfile,
+  resolveProfileSourceType,
+} from "./services/brand-profile.service";
 export {
   createFactor,
   FactorConflictError,
