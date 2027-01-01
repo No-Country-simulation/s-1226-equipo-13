@@ -43,11 +43,11 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 - Los bloques `nextjs-agent-rules`/`nextjs-agent-upgrade` al inicio de `AGENTS.md` los gestiona `next dev`: no borrarlos.
 - CI no tiene `workflow_dispatch`: cerrar/reabrir un PR dispara CI sobre el mismo head sin cambiar commits (usado en #17).
 - Catálogo con 12 fijos por página (sin `perPage` en API); shadcn/Base UI inicializado en #19 (acordado) y `cn` local en `src/lib/utils.ts`.
-- Aislamiento por marca: nunca tomar `brandId` del body; el scope de `BRAND_MANAGER` sale de `BrandMember`, y los ids ajenos se buscan con `brandId` en el `where` para responder 404 sin filtrar existencia. `EnvironmentalProfile.packagingWeightKg` ya existía. En esta sesión no había Docker/Postgres local: el smoke HTTP con DB quedó pendiente (unit tests, typecheck, lint y build en verde).
+- Aislamiento por marca: nunca tomar `brandId` del body; el scope de `BRAND_MANAGER` sale de `BrandMember`, y los ids ajenos se buscan con `brandId` en el `where` para responder 404 sin filtrar existencia. `EnvironmentalProfile.packagingWeightKg` ya existía. Smoke HTTP con Postgres+seed (36/36) OK: 401/403/404 cruzados entre marcas, stock 409 bajo `reserved`, perfil `CERTIFIED` 403, slug duplicado 409; datos de seed restaurados (30/30/30).
 
 ## Próximos pasos sugeridos
 
 1. Completar front: búsqueda/filtros en `/productos`, ficha `/producto/[slug]` con impacto y links desde cards; luego carrito (#15) y comparador.
-2. Smoke HTTP de `/api/brand/**` con Postgres+seed, commitear `feat/aislamiento-marca` y abrir PR; resolver #20 (landing).
+2. Pushear `feat/aislamiento-marca` y abrir PR (commits locales listos); resolver #20 (landing).
 3. Semana 3: órdenes/checkout Mercado Pago, paneles B2B/Admin e IA.
 4. Docs/entrega: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, QA E2E; evaluar `npm test` en CI.
