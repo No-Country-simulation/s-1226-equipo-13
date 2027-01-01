@@ -6,3 +6,10 @@ export async function findCategories() {
     orderBy: { name: "asc" },
   });
 }
+
+export async function findCategoryById(categoryId: string) {
+  return getPrisma().category.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+}
