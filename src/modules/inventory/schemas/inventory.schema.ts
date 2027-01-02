@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const MAX_ITEMS = 50;
 const MAX_PRODUCT_ID_LENGTH = 64;
-const MAX_QUANTITY = 1_000_000;
+export const MAX_QUANTITY = 1_000_000;
 
 export const reservationStatuses = ["ACTIVE", "CONFIRMED", "RELEASED", "EXPIRED"] as const;
 

@@ -1,3 +1,4 @@
+import type { BrandInventory } from "../schemas/brand-inventory.schema";
 import type { StockAvailabilityItem } from "../schemas/inventory.schema";
 
 export type StockRequestItem = {
@@ -39,4 +40,14 @@ export function evaluateStockAvailability(
 
 export function findInsufficientItems(items: StockAvailabilityItem[]): StockAvailabilityItem[] {
   return items.filter((item) => !item.sufficient);
+}
+
+/** Brand-facing stock view: `available` is always derived, never stored nor trusted from input. */
+export function buildInventorySnapshot(quantity: number, reserved: number): BrandInventory {
+  return { quantity, reserved, available: Math.max(0, quantity - reserved) };
+}
+
+/** A brand can raise or lower stock, but never below the units already held by reservations. */
+export function canSetInventoryQuantity(quantity: number, reserved: number): boolean {
+  return quantity >= reserved;
 }

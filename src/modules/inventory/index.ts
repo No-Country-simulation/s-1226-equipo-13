@@ -1,4 +1,6 @@
 export { findStockSnapshots } from "./repositories/inventory.repository";
+export type { BrandInventory, SetBrandInventoryInput } from "./schemas/brand-inventory.schema";
+export { brandInventorySchema, setBrandInventorySchema } from "./schemas/brand-inventory.schema";
 export type {
   InventoryItemInput,
   InventoryRequest,
@@ -19,6 +21,11 @@ export {
   stockValidationResultSchema,
 } from "./schemas/inventory.schema";
 export {
+  BrandInventoryConflictError,
+  getBrandProductInventory,
+  setBrandProductInventory,
+} from "./services/brand-inventory.service";
+export {
   InsufficientStockError,
   type InsufficientStockItem,
   ReservationForbiddenError,
@@ -35,6 +42,8 @@ export {
   validateStock,
 } from "./services/inventory.service";
 export {
+  buildInventorySnapshot,
+  canSetInventoryQuantity,
   evaluateStockAvailability,
   findInsufficientItems,
   type StockRequestItem,

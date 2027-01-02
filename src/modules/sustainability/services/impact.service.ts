@@ -1,8 +1,8 @@
 import type { AuthUser } from "@/modules/auth";
+import { findBrandMembership } from "@/modules/brands";
 import { findActiveImpactFactors } from "../repositories/environmental-factor.repository";
 import {
   createImpactCalculation,
-  findBrandMembership,
   findProductImpactContext,
 } from "../repositories/impact-calculation.repository";
 import {
