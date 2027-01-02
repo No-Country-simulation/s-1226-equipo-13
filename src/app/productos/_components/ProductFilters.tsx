@@ -167,7 +167,7 @@ export function ProductFilters({ categories, brands }: ProductFiltersProps) {
       ) : null}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <CategoryFilter categories={categories} />
+        <CategoryFilter categories={categories} value={searchParams.get("category") ?? ""} />
         <SelectFilter
           label="Marca"
           param="brand"
