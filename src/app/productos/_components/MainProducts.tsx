@@ -1,24 +1,19 @@
+import type { CatalogFilters } from "@/modules/products";
+
 import AllProducts from "./AllProducts";
-import { CategoryFilter, type CategoryOption } from "./CategoryFilter";
+import { type ProductFilterOption, ProductFilters } from "./ProductFilters";
 
 type MainProductsProps = {
-  currentPage: number;
-  selectedCategory?: string;
-  categories: CategoryOption[];
+  filters: CatalogFilters;
+  categories: ProductFilterOption[];
+  brands: ProductFilterOption[];
 };
 
-export function MainProducts({ currentPage, selectedCategory, categories }: MainProductsProps) {
+export function MainProducts({ filters, categories, brands }: MainProductsProps) {
   return (
     <div>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        <CategoryFilter categories={categories} value={selectedCategory ?? ""} />
-      </div>
-      <AllProducts
-        page={currentPage}
-        category={selectedCategory}
-        basePath="/productos"
-        searchParams={selectedCategory ? { category: selectedCategory } : {}}
-      />
+      <ProductFilters categories={categories} brands={brands} />
+      <AllProducts filters={filters} basePath="/productos" />
     </div>
   );
 }

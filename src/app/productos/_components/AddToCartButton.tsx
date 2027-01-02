@@ -7,9 +7,14 @@ import { useCart } from "@/hooks/use-cart";
 type AddToCartButtonProps = {
   productId: string;
   productName: string;
+  disabled?: boolean;
 };
 
-export function AddToCartButton({ productId, productName }: AddToCartButtonProps) {
+export function AddToCartButton({
+  productId,
+  productName,
+  disabled = false,
+}: AddToCartButtonProps) {
   const { add } = useCart();
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
@@ -29,8 +34,14 @@ export function AddToCartButton({ productId, productName }: AddToCartButtonProps
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button size="lg" type="button" onClick={handleAdd} disabled={pending}>
-        {pending ? "Agregando..." : "Comprar"}
+      <Button
+        size="lg"
+        type="button"
+        onClick={handleAdd}
+        disabled={pending || disabled}
+        title={disabled ? "Producto sin stock" : undefined}
+      >
+        {disabled ? "Sin stock" : pending ? "Agregando..." : "Comprar"}
       </Button>
       {feedback ? (
         <p

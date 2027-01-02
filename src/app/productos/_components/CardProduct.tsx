@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { getProductList } from "@/modules/products";
 
 import { AddToCartButton } from "./AddToCartButton";
@@ -54,10 +55,17 @@ export function CardProduct({ product }: CardProductProps) {
         </p>
 
         <div className="mt-4 flex w-full justify-end gap-2">
-          <Button variant="outline" size="lg" type="button" disabled title="Detalle próximamente">
+          <Link
+            href={`/producto/${product.slug}`}
+            className={buttonVariants({ variant: "outline", size: "lg" })}
+          >
             Ver detalles
-          </Button>
-          <AddToCartButton productId={product.id} productName={product.name} />
+          </Link>
+          <AddToCartButton
+            productId={product.id}
+            productName={product.name}
+            disabled={!product.inStock}
+          />
         </div>
       </div>
     </li>

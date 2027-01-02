@@ -1,23 +1,30 @@
 import MainLayout from "@/components/layout/main-layout";
-import { getCategories } from "@/modules/products";
+import {
+  type CatalogFilters,
+  catalogFiltersSchema,
+  getBrands,
+  getCategories,
+} from "@/modules/products";
 import { MainProducts } from "./_components/MainProducts";
 
 type ProductsPageProps = {
-  searchParams: Promise<{
-    page?: string;
-    category?: string;
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
-  const page = Number.parseInt(params.page ?? "1", 10);
-  const currentPage = Number.isFinite(page) && page > 0 ? page : 1;
-  const rawCategory = params.category?.trim() || undefined;
+  const rawParams: Record<string, string> = {};
 
-  const categories = await getCategories();
-  const category =
-    rawCategory && categories.some((c) => c.slug === rawCategory) ? rawCategory : undefined;
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") rawParams[key] = value;
+  }
+
+  const parsedFilters = catalogFiltersSchema.safeParse(rawParams);
+  const filters: CatalogFilters = parsedFilters.success
+    ? parsedFilters.data
+    : { page: 1, sort: "recent" };
+
+  const [categories, brands] = await Promise.all([getCategories(), getBrands()]);
 
   return (
     <MainLayout>
@@ -26,11 +33,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <h1 className="text-3xl font-extrabold text-black/80">Todos los productos</h1>
           <p className="text-black/70">Explora productos sostenibles de EcoShop</p>
         </div>
-        <MainProducts
-          currentPage={currentPage}
-          selectedCategory={category}
-          categories={categories}
-        />
+        <MainProducts filters={filters} categories={categories} brands={brands} />
       </div>
     </MainLayout>
   );

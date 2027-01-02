@@ -22,7 +22,8 @@ Estado actual: implementados `auth` (Better Auth + roles y cliente React), `prod
 (catalogo publico), `sustainability` (calculadora CO2e + factores de emision),
 `inventory` (validacion y reservas transaccionales) y `cart` (persistente con
 sincronizacion idempotente). El resto son scaffolds vacios. El front tiene Home +
-`/productos` (catalogo con filtro y paginacion), `/login`, `/carrito` +
+`/productos` (catalogo con busqueda, filtros por categoria/marca/precio, orden y paginacion),
+`/producto/[slug]` (ficha con desglose de impacto y perfil ambiental), `/login`, `/carrito` +
 layout/header/footer.
 
 El cliente React importa tipos y constantes de `src/modules/cart/schemas/cart.schema.ts`
