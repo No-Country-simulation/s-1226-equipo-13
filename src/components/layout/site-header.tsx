@@ -1,5 +1,7 @@
-import { Leaf, Search, ShoppingCart, UserRound } from "lucide-react";
+import { Leaf, Search } from "lucide-react";
 import Link from "next/link";
+import { AuthControl } from "@/components/auth/auth-control";
+import { CartIndicator } from "@/components/cart/cart-indicator";
 
 const navigation = [
   { label: "Inicio", href: "/" },
@@ -40,21 +42,8 @@ export default function SiteHeader() {
             <Search size={20} />
           </button>
 
-          <button
-            type="button"
-            aria-label="Mi cuenta"
-            className="hidden size-10 items-center justify-center rounded-full text-neutral-600 transition hover:bg-emerald-50 hover:text-emerald-700 sm:flex"
-          >
-            <UserRound size={20} />
-          </button>
-
-          <button
-            type="button"
-            aria-label="Carrito"
-            className="flex size-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
-          >
-            <ShoppingCart size={20} />
-          </button>
+          <AuthControl />
+          <CartIndicator />
         </div>
       </div>
     </header>

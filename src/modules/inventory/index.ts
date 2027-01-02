@@ -1,3 +1,4 @@
+export { findStockSnapshots } from "./repositories/inventory.repository";
 export type { BrandInventory, SetBrandInventoryInput } from "./schemas/brand-inventory.schema";
 export { brandInventorySchema, setBrandInventorySchema } from "./schemas/brand-inventory.schema";
 export type {
@@ -43,4 +44,8 @@ export {
 export {
   buildInventorySnapshot,
   canSetInventoryQuantity,
+  evaluateStockAvailability,
+  findInsufficientItems,
+  type StockRequestItem,
+  type StockSnapshot,
 } from "./services/stock-availability.service";

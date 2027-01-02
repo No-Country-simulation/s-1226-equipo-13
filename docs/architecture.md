@@ -18,10 +18,15 @@ reducir complejidad operativa y permitir trabajo paralelo por dominios.
 Cada modulo encapsula: `schemas/` (Zod), `services/` (logica de negocio),
 `repositories/` (acceso Prisma) e `index.ts` (API publica del modulo).
 
-Estado actual: implementados `auth` (Better Auth + roles), `products` (catalogo publico)
-y `sustainability` (calculadora CO2e + factores de emision). El resto son scaffolds
-vacios. El front tiene Home + `/productos` (catalogo con filtro y paginacion) +
+Estado actual: implementados `auth` (Better Auth + roles y cliente React), `products`
+(catalogo publico), `sustainability` (calculadora CO2e + factores de emision),
+`inventory` (validacion y reservas transaccionales) y `cart` (persistente con
+sincronizacion idempotente). El resto son scaffolds vacios. El front tiene Home +
+`/productos` (catalogo con filtro y paginacion), `/login`, `/carrito` +
 layout/header/footer.
+
+El cliente React importa tipos y constantes de `src/modules/cart/schemas/cart.schema.ts`
+(sin dependencias de servidor) para no arrastrar `pg`/Prisma al bundle del navegador.
 
 ## Motor de impacto ambiental
 
