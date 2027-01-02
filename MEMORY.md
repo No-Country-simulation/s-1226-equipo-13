@@ -10,22 +10,22 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 - Local: `.env` (ignorado), DB Docker + migraciones + seed aplicados; login demo `EcoShop123!`.
 - Seed: 3 marcas, 5 categorías, 6 certificaciones, 30 productos, 4 usuarios demo; `accountId = user.id` para login credential.
 - CI: `Lint, Typecheck & Build` en verde; `npm test` corre solo local (85+ tests unitarios).
-- PR abierto: #20 (refactor landing, desactualizado; pendiente de corregir). Issues #13/#11/#7/#12 implementados en PRs mergeados.
+- PRs abiertos: #28 (ficha de producto y filtros de catálogo) y #20 (refactor landing, desactualizado; pendiente de corregir). Issues #13/#11/#7/#12 implementados en PRs mergeados.
 
 ## Implementado (verificado en código)
 
 - Prisma: 23 modelos + 4 migraciones (`20261217000512_init`, `20261221120000_add_packaging_weight_to_environmental_profiles`, `20261226205623_add_stock_reservations`, `20261230101858_add_cart_sync_operations`).
 - Auth: `/api/auth/[...all]`; roles `CUSTOMER`, `BRAND_MANAGER`, `ADMIN`; `getServerUser()`; cliente React `src/lib/auth-client.ts` + `/login`.
-- Catálogo: `GET /api/products` (q, filtros, sort, 12/pág), `GET /api/products/[slug]`; front `/productos` con categoría/paginación y shadcn.
+- Catálogo: `GET /api/products` (q, filtros, sort, 12/pág), `GET /api/products/[slug]`; front `/productos` con búsqueda, categoría/marca/precio/orden y paginación; ficha `/producto/[slug]` con desglose de impacto, perfil ambiental y "Ver detalles" activo (PR #28).
 - Sustainability: fórmula determinística `v1` (producción + transporte + embalaje, BigInt, 3 decimales); `LOW` ≤0.500, `MEDIUM` ≤2.000, `HIGH` >2.000 kg CO₂e/unidad; CRUD ADMIN de factores; `GET/POST /api/products/[slug]/impact`.
 - Inventory: validación y reservas atómicas todo-o-nada (`StockReservation`, 15 min TTL); `POST /api/inventory/validate` y rutas de reservas.
 - Carrito: `src/modules/cart/**`; invitado en `localStorage` versionado + preview servidor; autenticado en DB con transacciones serializables; `POST /api/cart/sync` idempotente (`cart_sync_operations`); stock 409 `INSUFFICIENT_STOCK`; front `CartProvider`, `/carrito`, indicador y botón "Comprar"; sin descuento de stock.
 - Marcas: 10 endpoints `/api/brand/**` (contexto, CRUD productos, stock, perfil ambiental); `BRAND_MANAGER` acotado por membresía resuelta en servidor; `ADMIN` requiere `?brandId=` en colecciones; ajeno/inexistente → 404; `CERTIFIED` solo ADMIN.
-- Front: Home + layout/header/footer + `/productos` + `/login` + `/carrito`; ficha `/producto/[slug]` y búsqueda/filtros avanzados pendientes.
+- Front: Home + layout/header/footer + `/productos` + `/producto/[slug]` + `/login` + `/carrito`; comparador (3) pendiente.
 
 ## Planificado / no implementado
 
-- Front: ficha `/producto/[slug]`, búsqueda/filtros (marca/precio/orden), comparador (3), paneles `/marca`, `/admin`, `/cuenta`, widget IA; quitar links muertos.
+- Front: comparador (3), paneles `/marca`, `/admin`, `/cuenta`, widget IA; quitar links muertos.
 - Back: comparación, aprobación ADMIN de marcas/certificaciones, órdenes/checkout, Mercado Pago Sandbox + webhook idempotente, Eco-Asistente IA con fallback, export/eliminar cuenta.
 - Módulos vacíos: `users`, `orders`, `payments`, `ai-advisor`.
 - Entrega: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, WCAG 2.2 AA / Lighthouse ≥90, rate limiting, CSP/HSTS, `src/proxy.ts`, `npm test` en CI.
@@ -42,7 +42,7 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 
 ## Próximos pasos sugeridos
 
-1. Implementar ficha `/producto/[slug]` con desglose de impacto y habilitar "Ver detalles"; luego búsqueda/filtros y comparador.
+1. Validar `/productos` (búsqueda/filtros/orden/paginación) y `/producto/[slug]` en local; luego comparador.
 2. Checkout/órdenes con Mercado Pago Sandbox (reserva y descuento de stock al confirmar compra).
 3. Paneles marca/admin y Eco-Asistente; revisar #20 cuando lo actualicen.
 4. Docs/entrega: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, QA E2E, evaluar `npm test` en CI.

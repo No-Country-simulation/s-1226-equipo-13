@@ -1,3 +1,4 @@
+import { findActiveBrands } from "../repositories/brand.repository";
 import { findCategories } from "../repositories/category.repository";
 import { findActiveProductBySlug, findProducts } from "../repositories/product.repository";
 import type { CatalogFilters } from "../schemas/catalog.schema";
@@ -79,4 +80,8 @@ export async function getProductBySlug(slug: string) {
 
 export async function getCategories() {
   return findCategories();
+}
+
+export async function getBrands() {
+  return findActiveBrands();
 }

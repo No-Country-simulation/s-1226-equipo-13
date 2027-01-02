@@ -28,7 +28,12 @@ export {
   listBrandProducts,
   updateBrandProduct,
 } from "./services/brand-product.service";
-export { getCategories, getProductBySlug, getProductList } from "./services/catalog.service";
+export {
+  getBrands,
+  getCategories,
+  getProductBySlug,
+  getProductList,
+} from "./services/catalog.service";
 export {
   MAX_PRODUCT_SLUG_LENGTH,
   slugifyProductName,
