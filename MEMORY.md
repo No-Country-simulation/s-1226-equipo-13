@@ -2,7 +2,7 @@
 
 Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AGENTS.md` antes de trabajar. Actualizar al terminar cada tarea.
 
-## Estado actual (2027-01-01)
+## Estado actual (2027-01-02)
 
 - Repo: `No-Country-simulation/s-1226-equipo-13`. `develop` incluye #19 (catálogo), #23 (docs), #24 (inventario), #25 (carrito) y #27 (aislamiento por marca); `main` en `7e16639`; ambas protegidas (PR + CI + 1 review + `enforce_admins=true`).
 - Hoja de ruta: MVP 4 semanas (14/12/2026–08/01/2027). Semana 3 en curso.
@@ -11,6 +11,7 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 - Seed: 3 marcas, 5 categorías, 6 certificaciones, 30 productos, 4 usuarios demo; `accountId = user.id` para login credential.
 - CI: `Lint, Typecheck & Build` en verde; `npm test` corre solo local (85+ tests unitarios).
 - PRs abiertos: #28 (ficha de producto y filtros de catálogo) y #20 (refactor landing, desactualizado; pendiente de corregir). Issues #13/#11/#7/#12 implementados en PRs mergeados.
+- Rama `fix-filter` (desde develop, commit `c9d5ec2` ya pusheado a origin) con fix del select Categoría de `/productos`; al cierre no tenía PR creado.
 
 ## Implementado (verificado en código)
 
@@ -36,13 +37,14 @@ Memoria entre sesiones (máx. ~50 líneas). Refleja solo lo verificado; leer `AG
 - `src/config/env.ts` valida lazy 3 variables para no romper build sin `.env`; `BETTER_AUTH_URL="http://localhost:3000"`.
 - Seed idempotente por upsert de `slug`; no renombra slugs existentes.
 - Un componente `"use client"` no debe importar del barrel `src/modules/cart`: arrastra Prisma/pg al bundle; importar `src/modules/cart/schemas/cart.schema.ts`.
+- SelectFilter se controla por URL solo cuando `value` es `undefined` (`value ?? searchParams.get(param)`): pasar `value=""` lo fija en la opción "Todos". El 02/01 `CategoryFilter` coercionaba `undefined→""` y ProductFilters no le pasaba valor; se corrigió pasando `value={searchParams.get("category") ?? ""}` (verificado en browser: selección, cambio, limpiar, deep-link, back/forward y SSR).
 - Aislamiento por marca: el `brandId` de `BRAND_MANAGER` sale de `BrandMember`; nunca del body; los ids ajenos se filtran en el `where` para responder 404 sin revelar existencia.
 - `enforce_admins=true`: autor no puede autoaprobar; CI sin `workflow_dispatch` (cerrar/reabrir PR dispara CI).
 - Los bloques `nextjs-agent-rules`/`nextjs-agent-upgrade` de `AGENTS.md` los gestiona `next dev`; no borrarlos.
 
 ## Próximos pasos sugeridos
 
-1. Validar `/productos` (búsqueda/filtros/orden/paginación) y `/producto/[slug]` en local; luego comparador.
+1. Validar `/productos` (búsqueda, filtros de marca/precio, orden y paginación; el filtro Categoría quedó verificado el 02/01) y `/producto/[slug]` en local; luego comparador.
 2. Checkout/órdenes con Mercado Pago Sandbox (reserva y descuento de stock al confirmar compra).
 3. Paneles marca/admin y Eco-Asistente; revisar #20 cuando lo actualicen.
 4. Docs/entrega: `openapi.yaml`, Vercel + Neon, release `develop` → `main`, QA E2E, evaluar `npm test` en CI.
