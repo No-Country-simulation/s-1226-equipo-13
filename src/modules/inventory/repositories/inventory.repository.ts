@@ -1,6 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import type { InventoryItemInput } from "../schemas/inventory.schema";
-import type { StockSnapshot } from "../services/stock-availability.service";
+import {
+  canSetInventoryQuantity,
+  type StockSnapshot,
+} from "../services/stock-availability.service";
 
 export type InventoryDbClient = Prisma.TransactionClient;
 
@@ -180,4 +183,71 @@ export async function createReservationRecord(
     },
     select: reservationSelect,
   });
+}
+
+export type SetBrandInventoryResult =
+  | { status: "not-found" }
+  | { status: "below-reserved" }
+  | { status: "updated"; inventory: { quantity: number; reserved: number } };
+
+export async function findBrandInventoryRecord(client: InventoryDbClient, productId: string) {
+  return client.inventory.findUnique({
+    where: { productId },
+    select: { quantity: true, reserved: true },
+  });
+}
+
+/**
+ * Brand-scoped absolute stock write. The product must belong to the resolved brand (foreign ids
+ * are reported as not found) and the new quantity can never drop below the reserved units.
+ */
+export async function setBrandInventoryQuantity(
+  client: InventoryDbClient,
+  input: { productId: string; brandId: string | null; quantity: number },
+): Promise<SetBrandInventoryResult> {
+  const product = await client.product.findFirst({
+    where: {
+      id: input.productId,
+      ...(input.brandId === null ? {} : { brandId: input.brandId }),
+    },
+    select: { id: true },
+  });
+
+  if (!product) {
+    return { status: "not-found" };
+  }
+
+  const existing = await client.inventory.findUnique({
+    where: { productId: input.productId },
+    select: { reserved: true },
+  });
+
+  if (!existing) {
+    const created = await client.inventory.create({
+      data: { productId: input.productId, quantity: input.quantity, reserved: 0 },
+      select: { quantity: true, reserved: true },
+    });
+
+    return { status: "updated", inventory: created };
+  }
+
+  if (!canSetInventoryQuantity(input.quantity, existing.reserved)) {
+    return { status: "below-reserved" };
+  }
+
+  const updated = await client.inventory.updateMany({
+    where: { productId: input.productId, reserved: { lte: input.quantity } },
+    data: { quantity: input.quantity },
+  });
+
+  if (updated.count === 0) {
+    return { status: "below-reserved" };
+  }
+
+  const current = await client.inventory.findUniqueOrThrow({
+    where: { productId: input.productId },
+    select: { quantity: true, reserved: true },
+  });
+
+  return { status: "updated", inventory: current };
 }

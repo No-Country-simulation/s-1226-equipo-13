@@ -1,3 +1,5 @@
+export type { BrandInventory, SetBrandInventoryInput } from "./schemas/brand-inventory.schema";
+export { brandInventorySchema, setBrandInventorySchema } from "./schemas/brand-inventory.schema";
 export type {
   InventoryItemInput,
   InventoryRequest,
@@ -18,6 +20,11 @@ export {
   stockValidationResultSchema,
 } from "./schemas/inventory.schema";
 export {
+  BrandInventoryConflictError,
+  getBrandProductInventory,
+  setBrandProductInventory,
+} from "./services/brand-inventory.service";
+export {
   InsufficientStockError,
   type InsufficientStockItem,
   ReservationForbiddenError,
@@ -33,3 +40,7 @@ export {
   requireInventoryAdmin,
   validateStock,
 } from "./services/inventory.service";
+export {
+  buildInventorySnapshot,
+  canSetInventoryQuantity,
+} from "./services/stock-availability.service";

@@ -28,6 +28,16 @@ Documentacion viva via **OpenAPI/Swagger** (pendiente de publicar `openapi.yaml`
 | GET | `/api/inventory/reservations/[id]` | Consulta una reserva (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/release` | Libera una reserva activa (dueño o ADMIN) |
 | POST | `/api/inventory/reservations/[id]/confirm` | Confirma la reserva y descuenta stock (ADMIN) |
+| GET | `/api/brand` | Contexto de marca del usuario (`BRAND_MANAGER` o `ADMIN` con `?brandId=`) |
+| GET | `/api/brand/products` | Lista productos de la marca (paginado 12/pág; `ADMIN` requiere `brandId`) |
+| POST | `/api/brand/products` | Crea un producto en la marca (`BRAND_MANAGER`, `ADMIN`) |
+| GET | `/api/brand/products/[id]` | Detalle de un producto de la marca |
+| PATCH | `/api/brand/products/[id]` | Actualización parcial de un producto de la marca |
+| DELETE | `/api/brand/products/[id]` | Baja lógica (`isActive: false`) de un producto de la marca |
+| GET | `/api/brand/products/[id]/inventory` | Stock del producto (`quantity`, `reserved`, `available`) |
+| PUT | `/api/brand/products/[id]/inventory` | Fija el stock absoluto del producto (`quantity`) |
+| GET | `/api/brand/products/[id]/environmental-profile` | Perfil ambiental del producto |
+| PUT | `/api/brand/products/[id]/environmental-profile` | Reemplaza el perfil ambiental del producto |
 
 ## Endpoints planificados
 
@@ -73,3 +83,37 @@ Reglas de validación y errores:
 - `Reservation`: `{ id, userId, status, expiresAt, createdAt, items: [{ productId, quantity }] }` (fechas ISO 8601).
 - Las actualizaciones de stock usan SQL condicional atómico dentro de transacciones y ordenan los `productId` para evitar sobreventa y deadlocks en solicitudes concurrentes.
 - Payload inválido o JSON inválido responden `400` (`{ error, details }` para validación Zod); sin sesión en rutas protegidas `401`; rol insuficiente `403`.
+## Gestión por marca (BRAND_MANAGER / ADMIN)
+
+Aislamiento estricto por marca: la marca activa de un `BRAND_MANAGER` se resuelve siempre en el servidor desde su fila en `brand_members`, nunca desde el payload ni desde un identificador enviado por el cliente. Un `ADMIN` puede operar cualquier marca; en las rutas de colección debe indicar `?brandId=<id>` (las rutas de ítem aceptan `brandId` opcional para acotar la búsqueda).
+
+Reglas de autorización:
+
+- Sin sesión: `401` en todas las rutas.
+- Rol `CUSTOMER` o `BRAND_MANAGER` sin membresía de marca: `403`.
+- `BRAND_MANAGER` que envía `brandId` de otra marca (colección o ítem): `403`.
+- Producto inexistente o de otra marca: `404` con el mismo mensaje (`Product not found.`), sin revelar su existencia.
+- `brandId` en el body se ignora: el alta siempre usa la marca resuelta y `PATCH` nunca cambia `brandId`.
+- `ADMIN` sin `brandId` en colección: `400`; `brandId` con formato inválido: `400`; marca inexistente: `404`.
+
+Endpoints:
+
+- `GET /api/brand`: devuelve `{ data: { role, brand: { id, name, slug, isActive } } }`.
+- `GET /api/brand/products`: query `page` (entero positivo, 12 por página), `isActive` (`true | false`), `brandId` (solo `ADMIN`). Devuelve `{ data: BrandProduct[], pagination: { page, perPage, total, totalPages } }`.
+- `POST /api/brand/products`: body `{ name, categoryId, price, description?, currency?, imageUrl?, isActive?, slug? }`; responde `201` con `{ data: BrandProduct }`. La categoría inexistente responde `400`; el slug duplicado `409`.
+- `GET /api/brand/products/[id]`: `{ data: BrandProduct }`.
+- `PATCH /api/brand/products/[id]`: actualización parcial con al menos un campo de la creación; `200` con `{ data: BrandProduct }`.
+- `DELETE /api/brand/products/[id]`: baja lógica (`isActive: false`), `200` con `{ data: BrandProduct }`.
+- `GET /api/brand/products/[id]/inventory`: `{ data: { quantity, reserved, available } }` con `available = max(0, quantity - reserved)`; sin fila de inventario devuelve ceros.
+- `PUT /api/brand/products/[id]/inventory`: body `{ quantity }`; `200` con `{ data: { quantity, reserved, available } }`; `409` si `quantity` es menor que `reserved`.
+- `GET /api/brand/products/[id]/environmental-profile`: `{ data: BrandEnvironmentalProfile }`; `404` si el producto aún no tiene perfil.
+- `PUT /api/brand/products/[id]/environmental-profile`: reemplaza el perfil completo (los campos omitidos se guardan como `null` y `sourceType` omitido queda en `ESTIMATED`); `200` con `{ data: BrandEnvironmentalProfile }`.
+
+Reglas de validación y errores:
+
+- `BrandProduct`: `{ id, brandId, name, slug, description, price, currency, imageUrl, isActive, createdAt, updatedAt, category: { id, name, slug }, inventory: { quantity, reserved, available } | null }`; `price` se devuelve con 2 decimales.
+- `name` 1-120; `description` hasta 2000 o `null`; `price` decimal positivo hasta 8 enteros y 2 decimales; `currency` ISO de 3 letras (por defecto `ARS`, se guarda en mayúsculas); `imageUrl` URL válida hasta 500 o `null`; `slug` ASCII `^[a-z0-9]+(?:-[a-z0-9]+)*$` hasta 80 caracteres; si se omite, se deriva de `name` (acentos plegados, separadores a `-`).
+- El alta crea también la fila de `inventory` en `0` dentro de la misma transacción.
+- `quantity` de stock: entero entre 0 y 1,000,000. `reserved` pertenece al flujo de reservas y no es escribible por la marca; la actualización usa una condición atómica (`reserved <= quantity`) para no invalidar reservas concurrentes.
+- Perfil ambiental: `recycledMaterials` 0-100 con 2 decimales; `carbonFootprintKg` y `packagingWeightKg` hasta 7 enteros y 3 decimales; `waterUsageLiters`, `energyUsageKwh` y `transportDistanceKm` hasta 8 enteros y 2 decimales; `originCountry` 2-56 letras (incluye acentos); `packagingType` 1-60; `notes` hasta 1000; `sourceType` `DECLARED | CERTIFIED | ESTIMATED`. Un `BRAND_MANAGER` solo puede declarar `DECLARED` o `ESTIMATED`: `CERTIFIED` responde `403` (reservado a `ADMIN` hasta disponer de aprobación de certificaciones).
+- Payload inválido o JSON inválido: `400` con `{ error, details }` (`details` es el `flatten()` de Zod); id de producto con formato inválido: `400`.

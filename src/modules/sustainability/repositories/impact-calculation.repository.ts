@@ -20,13 +20,6 @@ export async function findProductImpactContext(slug: string) {
   });
 }
 
-export async function findBrandMembership(brandId: string, userId: string) {
-  return getPrisma().brandMember.findUnique({
-    where: { brandId_userId: { brandId, userId } },
-    select: { id: true },
-  });
-}
-
 export type CreateImpactCalculationInput = {
   productId: string;
   productionCo2e: string;
